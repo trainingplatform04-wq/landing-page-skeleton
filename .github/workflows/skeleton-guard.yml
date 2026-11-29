@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Skeleton guard — client repositories only (the skeleton itself has no
+# `skeleton` branch, so this never runs there).
+#
+# A client's `skeleton` branch is the skeleton's own `develop`, changed only by
+# `/skeleton-sync`. GitHub Free can't protect a branch of a private repository,
+# so this check fails loudly instead:
+#   pull request into skeleton → always red
+#   push to skeleton           → red unless the pushed commit is in the skeleton's develop
+# Docs: .ai/shared/workflows/skeleton-sync.md
+# ─────────────────────────────────────────────────────────────────────────────
+name: Skeleton guard
+
+on:
+  push:
+    branches: [skeleton]
+  pull_request:
+    branches: [skeleton]
+
+permissions:
+  contents: read
+
+env:
+  # The skeleton every client project starts from (public).
+  SKELETON_REPOSITORY: trainingplatform04-wq/landing-page-skeleton
+
+jobs:
+  guard:
+    name: Skeleton branch unchanged
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refuse pull requests into skeleton
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "::error::The skeleton branch changes only through /skeleton-sync, never through a pull request."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+
+      - name: Pushed commit belongs to the skeleton
+        if: github.event_name == 'push'
+        env:
+          PUSHED: ${{ github.sha }}
+        run: |
+          git fetch --quiet "https://github.com/${SKELETON_REPOSITORY}.git" develop
+          if git merge-base --is-ancestor "$PUSHED" FETCH_HEAD; then exit 0; fi
+          echo "::error::$PUSHED is not a commit of ${SKELETON_REPOSITORY} develop. Reset the skeleton branch with /skeleton-sync."
+          exit 1

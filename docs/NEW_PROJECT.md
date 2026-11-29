@@ -1,36 +1,52 @@
 # Start a new project from the skeleton
 
-The skeleton is a GitHub **template repository**: each client project starts from it, independent, with a clean history. An AI agent can run these steps with `/new-project <client>` (`.ai/shared/workflows/new-project.md`).
+`/new-project <client>` creates a whole client project from this repository: a new folder **next to the skeleton**, a new private GitHub repository, its services, and a running Development site. The agent runs `.ai/shared/workflows/new-project.md`; the mechanical part is `pnpm new-project <command>` (`tools/new-project/`). The decisions behind it: `docs/tasks/new-project-bootstrap.md`.
 
-## 1. Create the repository
+## 1. What you get
 
-1. On the skeleton's GitHub page: **Use this template → Create a new repository** (private). Once, on the skeleton: Settings → General → **Template repository**.
-2. Clone it, `pnpm install`, then rename: `name` in `package.json`, `site.name` in `nuxt.config.ts`, `title` in `studio/sanity.config.ts`.
-3. Optional: keep a link to pull later skeleton fixes: `git remote add skeleton <skeleton URL>`, then `git fetch skeleton` and `git cherry-pick <commit>` when one is worth taking.
+```
+Projects/
+├── landing-page-skeleton/        ← this repository (where you run /new-project)
+└── <slug>/                       ← the client project
+    branches  skeleton  the skeleton's develop, with its history: the reference, refreshed by /skeleton-sync
+              develop   one commit "feat: setup": the configured project (no skeleton history)
+              main      the same commit; nothing deployed to production yet
+```
 
-## 2. Accounts and environments
+| Service | Created                                                                                                                                                   |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, the seven variables        |
+| Sanity  | project in the agency organization, `production` and `development` (public), CORS, seed token, editor invitations                                         |
+| Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token |
+| Google  | a PageSpeed key for the client; with analytics: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published  |
+| Local   | `.env` and `studio/.env` filled: the only local record of the project                                                                                     |
 
-Follow `docs/deployment/DEPLOYMENT.md` from the top: a Sanity project with the `development` and `production` datasets, the Vercel projects (web app and Studio), the GitHub secrets and variables, the `.env` files from `.env.example` and `studio/.env.example`.
+The run ends with the first Development deploy (CI, both apps, smoke test, demo content) watched to green.
 
-## 3. Choose the examples
+## 2. What you do
 
-Read [`SKELETON.md`](SKELETON.md). For every example the client doesn't need, follow its removal row in one PR, then `pnpm typegen`, `pnpm verify` and E2E. Keep the core.
+| When                      | You                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; create the agency's Sanity organization, GTM account and GA4 account (the agent guides you)          |
+| Every run: questions      | Pick the answers: client, languages, country, time zone, currency, examples, business details, Lovable project and approved screens, analytics, editors |
+| Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                            |
+| Every run: EmailJS        | Set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                                 |
+| Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                        |
 
-## 4. Brand and content
+## 3. The brand comes from Lovable
 
-| What                | Where                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colors              | `app.config.ts` (`primary`, `neutral`), tokens in `assets/css/main.css`                                                                                                   |
-| Fonts               | `assets/css/main.css` (self-hosted, never a font CDN)                                                                                                                     |
-| Menu                | `constants/navigation.constants.ts`                                                                                                                                       |
-| Languages and URLs  | `constants/i18n.constants.ts`, `constants/routes.constants.ts`                                                                                                            |
-| UI texts            | `i18n/locales/`                                                                                                                                                           |
-| Demo content        | `studio/seed/seed.copy.ts` and `seed.magazine.ts` (the client's real words when known), `seed.images.ts`; `slugPages` in `webPerformance.config.ts` follows the new slugs |
-| Custom page designs | `/design <page>` (the design track, `docs/design/DESIGN_WORKFLOW.md`)                                                                                                     |
+With a Lovable project, its theme (colours, radius, fonts) becomes our tokens once, at creation; from then on the code holds them and the design track works as usual (`docs/design/DESIGN_WORKFLOW.md`). The screens you mark approved arrive as changesets and tasks, ready for `/feature`; the others stay a `/design` backlog. Without a project, the skeleton's theme stays until the first `/design`.
 
-## 5. Before going live
+## 4. After creation
 
-1. Analytics: `docs/analytics/GTM.md` (optional; without `NUXT_PUBLIC_GTM_ID` nothing is tracked).
-2. Contact form: EmailJS, `docs/contact/EMAILJS.md` (without `NUXT_PUBLIC_EMAILJS_*`, the contact page shows an email link).
-3. Legal: `docs/legal/go-live-checklist.md` (imprint, privacy text checked by a lawyer).
-4. Editors write the production content; the first release follows `.ai/shared/workflows/release.md` (Gate G2).
+| What                | Where                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| Skeleton updates    | `/skeleton-sync` in the client project: refreshes `skeleton`, porting is a `/feature` |
+| Menu                | `constants/navigation.constants.ts`                                                   |
+| Custom domain       | `docs/deployment/DEPLOYMENT.md` §12.4                                                 |
+| Custom page designs | `/design <page>` (`docs/design/DESIGN_WORKFLOW.md`)                                   |
+| Editors             | write the production content in the Studio                                            |
+
+## 5. A test project
+
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created, for a throwaway test only. The local folder stays for you to remove.

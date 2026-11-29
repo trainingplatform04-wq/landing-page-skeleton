@@ -238,6 +238,10 @@ Map shadcn variables: --primary → green-500, --muted → slate-100, --border �
 `docs/design/design-system.md` records the date. `/design` regenerates it whenever the theme
 files are newer, before any build.
 
+One exception, at a client project's creation: `/new-project` reads the client's Lovable theme
+once (free tools) and writes it into `app.config.ts` and `assets/css/main.css`. From that commit on
+the direction is the one above: code first, knowledge mirrored (ADR 0005, amended 2026-11-29).
+
 ### 6.4 Git sync (recommended, needed for free adjustments)
 
 In Lovable, link the project to GitHub (one new repository, e.g. `<site>-design`). Edits in

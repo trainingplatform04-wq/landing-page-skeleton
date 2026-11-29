@@ -1,19 +1,85 @@
 ---
 name: new-project
 description: >-
-  Turns a fresh repository created from the skeleton template into a client project:
-  renames it, removes the examples the client doesn't need, sets the brand and lists
-  what the human must set up. One question round, then one PR.
+  Creates a client project from the skeleton: one question round, plan gate G1, the
+  folder next to the skeleton with a `skeleton` branch and a `feat: setup` commit on
+  main and develop, GitHub, Sanity, Vercel, Google (PageSpeed, GA4, GTM), the EmailJS
+  step, and a verified Development site.
 ---
 
 # New Project
 
-Obey `.ai/shared/workflows/operating-model.md`. The checklist is `docs/NEW_PROJECT.md`; what each example contains is `docs/SKELETON.md`.
+Obey `.ai/shared/workflows/operating-model.md`. The decisions this workflow implements are in `docs/tasks/new-project-bootstrap.md` (D1–D33); the human view is `docs/NEW_PROJECT.md`. Run it **from the skeleton**, on `develop`, with a clean tree. The mechanical half is `pnpm new-project <command>` (`tools/new-project/cli.ts`); every command can run again and skips what is done.
 
-## Steps
+Values never appear in chat, files or commits (operating-model §6): the commands hand tokens from one service to the other and write only `.env` files.
 
-1. **Questions (one round, multiple choice with a recommendation).** The client's name and site name; the languages; which examples to keep (offers, magazine and article, About, FAQ, testimonials, home sections); brand colors and fonts if known; analytics yes or no.
-2. **Plan → 🚦 Gate G1 (tech-lead).** The examples to remove (their rows of `docs/SKELETON.md`), the renames, the brand changes, and the human's setup list (`docs/deployment/DEPLOYMENT.md`: Sanity project and datasets, Vercel projects, GitHub secrets). Wait for the human's approval.
-3. **Implement** on `feat/new-project` from `develop`: the renames of `docs/NEW_PROJECT.md` §1, the removals (one commit per example), the brand (§4). Then `pnpm typegen` and the local gates (`docs/conventions/CODING_STANDARDS.md` §7).
-4. **PR and review loop** (`.ai/shared/workflows/code-review-loop.md`), then merge and Development as in `.ai/shared/workflows/feature-orchestration.md` Steps 5–8.
-5. **Hand-back.** The human's setup list as blockers (operating-model §2), with exact click paths.
+## Step 0: Preflight and agency setup (once ever, D16)
+
+Run `pnpm new-project preflight` (add `--google-project <id>` once the agency project exists; without it, find the project with `gcloud projects list --filter=labels.purpose=landing-agency`). For every missing item, give the owner the exact action and wait for "done", then run preflight again:
+
+| Missing                       | The owner does                                                                                                                                                                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github` not the repo owner   | `! gh auth login` with the account that owns client repositories (D2)                                                                                                                                                         |
+| `vercel: false`               | `! vercel login`                                                                                                                                                                                                              |
+| `sanity: false`               | `! cd studio && pnpm exec sanity login`                                                                                                                                                                                       |
+| no `sanityOrganizations`      | <https://www.sanity.io/manage> → **Create organization** (free)                                                                                                                                                               |
+| `google: null` / no project   | Agree an id with the owner (globally unique, e.g. `landing-agency-<4 digits>`), then run `pnpm new-project agency --google-project <id>` (creates it, enables the APIs, labels it)                                            |
+| `credentials: false`          | `! <adcLogin from the report>`, then `! gcloud auth application-default set-quota-project <id>`                                                                                                                               |
+| `apis` not empty              | `pnpm new-project agency --google-project <id>` again                                                                                                                                                                         |
+| no `gtmAccounts`              | <https://tagmanager.google.com> → **Create account**: the agency's name, country, a first container named `agency` (Web), accept the terms with the data processing terms. The API can't create accounts                      |
+| no `ga4Accounts`              | <https://analytics.google.com> → **Admin → Create account**: the agency's name, untick every data sharing option, a first property named `agency`, accept the terms with the data processing terms (docs/analytics/GTM.md §3) |
+| Lovable MCP not authenticated | `/mcp` → `lovable` → authenticate (docs/design/DESIGN_WORKFLOW.md §6.1)                                                                                                                                                       |
+
+## Step 1: Questions (one round, options to pick)
+
+Ask with the option dialog, a recommendation first, in batches of up to four; free text goes through "Other". Every question stands on its own:
+
+1. Client name (→ slug, shown) and site name.
+2. Country (ISO code; decides the legal pages, D10), time zone, currency (two direct questions, D11).
+3. Default language, other languages (any, D8).
+4. Examples to keep (`docs/SKELETON.md`): About, FAQ, Testimonials, Home sections.
+5. Business details, optional (D13): legal name, address, email, phone.
+6. Lovable project (list the workspace's projects with the `lovable` MCP, or "none", D29). With a project: list its screens (`src/routes/*.tsx`) and ask which are **approved** (multi-select, D28).
+7. Analytics yes/no (D21). Sanity editor emails (D24).
+8. When preflight found several Sanity organizations, GTM or GA4 accounts: which one.
+
+Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in the OS temp folder, never in a repository. `skeletonRepository` is this repository's `owner/name`.
+
+## Step 2: Plan → 🚦 Gate G1
+
+Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the screens that become changesets, and the list of what will be created (GitHub repository, Sanity project, two Vercel projects, PageSpeed key, GA4 property and GTM container if analytics). **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
+
+## Step 3: The local project
+
+1. `pnpm new-project scaffold --answers <file>`: `../<slug>`, branch `skeleton` (the skeleton's history), branch `develop` without history holding the skeleton minus its own history and `/new-project` (D3, D4, D7), with the names, time zone, currency and locale list set.
+2. In `../<slug>` (the agent's part, each as the persona that owns it):
+   - **backend-engineer**, languages (D8, D9): `constants/routes.constants.ts` paths for every locale; `i18n/locales/<code>.json` for every locale, translated from `en.json`, and the files of dropped locales removed; `studio/seed/seed.copy.ts` keyed by the new locales; E2E fixtures (`tests/e2e/sanity/fixtures.ts`) and every spec that names a path or a language. `pnpm typecheck` lists what still names a removed locale.
+   - **backend-engineer**, legal (D10): DE, AT, CH keep Impressum and Datenschutz; any other country gets a legal notice and a privacy policy (route paths and seed texts for that country's law, marked for the lawyer check of `docs/legal/go-live-checklist.md`).
+   - **backend-engineer**, examples: each removed example's row of `docs/SKELETON.md`.
+   - **backend-engineer**, seed (D13, D14): the demo copy rewritten for the client's business in every language, same structure, demo images kept; the business details given go into the business profile and imprint seed.
+   - **designer-engineer**, Lovable (D27–D30), with a project only: read its theme with the free tools (`read_file` on its CSS/Tailwind theme) → `app.config.ts`, `assets/css/main.css`, fonts self-hosted; bind it in `docs/design/design-system.md`; write the conventions with `set_project_knowledge` (DESIGN_WORKFLOW §6.2–6.3). For every **approved** screen: the D2 outputs of DESIGN_WORKFLOW §10 (changeset, `docs/design/pages/<page>.md`, task `docs/tasks/<page>.md`). Unapproved screens: listed in the hand-back as `/design` backlog. Never spend credits.
+   - **devops-engineer**: the client's `README.md` (name, addresses, commands).
+3. **qa-engineer**: `pnpm typegen`, then the full local gates (`docs/conventions/CODING_STANDARDS.md` §7, D31). Fix until green.
+4. `pnpm new-project commit --answers <file> --trailer "<attribution line>"` (one `--trailer` per line of the session's commit attribution): `feat: setup` on `develop`, `main` at the same commit.
+
+## Step 4: Services
+
+`pnpm new-project provision --answers <file>`: GitHub repository (private, Actions off, the three branches, default `develop`), Sanity (project in the organization, `development` dataset, CORS, seed token, editor invitations), Vercel (both projects, protection off, every env row, deploy token), Google (PageSpeed key; GA4 + GTM published, with analytics), GitHub secrets (with the Dependabot copy) and variables.
+
+Blocker (operating-model §2): Vercel can't see the repository → the owner opens <https://github.com/settings/installations> → **Vercel** → **Configure** → repository access **All repositories** (or add `<slug>`) → **Save**; then run `provision` again.
+
+## Step 5: EmailJS (D23)
+
+Guide the owner through `docs/contact/EMAILJS.md` on the **client's own** EmailJS account. The owner writes the three `NUXT_PUBLIC_EMAILJS_*` values into `../<slug>/.env` (never in the chat), then run `pnpm new-project emailjs --answers <file>`. If the owner defers it, the contact page shows an email link and the hand-back lists it.
+
+## Step 6: Development (D26)
+
+`pnpm new-project deploy --answers <file>`: Actions on, the Deploy workflow on `develop` (CI, both deploys, smoke test, seed), watched to the end. A red run is reported with its link and fixed like any blocker. Production is not deployed: the first production release is `.ai/shared/workflows/release.md` (G2) in the client repository.
+
+## Step 7: Hand-back
+
+The repository, the Development addresses (web app, Studio), what was created, and what is left for the owner: EmailJS if deferred, the Vercel plan before going live (D15: Hobby forbids commercial use), the lawyer check, the `/design` backlog. Delete the answers file.
+
+## Throwaway test (D32)
+
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created (Vercel projects and token, Sanity project, PageSpeed key, GA4 property, GTM container, GitHub repository). Only for a test project, with the owner's go; the local folder is left for the owner.

@@ -41,7 +41,7 @@ const ORCHESTRATION_DOCS = [
 
 /** Backticked repo paths (no placeholders like `<name>`, `[feature]`, globs or variables). */
 const PATH_ROOTS =
-  /^(\.ai|\.agents|\.claude|\.github|docs|constants|composables|components|utils|types|tests|studio|pages|layouts|plugins|modules|assets|i18n)\//
+  /^(\.ai|\.agents|\.claude|\.github|docs|constants|composables|components|utils|types|tests|studio|pages|layouts|plugins|modules|assets|i18n|tools)\//
 function referencedPaths(markdown: string): string[] {
   return [...markdown.matchAll(/`([^`\s]+)`/g)]
     .map(([, token]) => token!.replace(/[#:].*$/, ''))

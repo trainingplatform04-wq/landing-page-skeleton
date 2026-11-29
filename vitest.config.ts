@@ -18,6 +18,7 @@ export default defineConfig({
             'studio/schemas/**/*.spec.ts',
             'tests/orchestration/**/*.spec.ts',
             'tests/tooling/**/*.spec.ts',
+            'tools/**/*.spec.ts',
           ],
         },
       },
@@ -39,6 +40,8 @@ export default defineConfig({
         'utils/**',
         'studio/utils/**',
         'studio/seed/seed.plan.ts',
+        // The pure parts of /new-project; the rest calls the services (tested by a real run).
+        'tools/new-project/{answers,env,gtm,plan,transform}.ts',
       ],
       exclude: ['**/*.spec.ts'],
       thresholds: {

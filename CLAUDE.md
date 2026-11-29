@@ -7,7 +7,7 @@ A **Nuxt 4 + Sanity skeleton** for multi-language landing pages, delivered by **
 - `.ai/shared/agents/*.md`: the personas (Tech Lead, engineers, Code Reviewer, Privacy Officer, …). Single source of truth.
 - `.ai/shared/workflows/*.md`: the workflows. **[`operating-model.md`](.ai/shared/workflows/operating-model.md) overrides anything conflicting**: two human gates (G1 plan, G2 production), blockers reported never held, an independent reviewer subagent each round, signed GitHub comments.
 - `.claude/commands/`, `.agents/` (Antigravity): thin pointers to the shared files.
-- **Commands**: `/new-project <client>`, `/design [idea]`, `/feature <request>`, `/review <PR>`, `/release [hotfix <name>]`, `/agents`.
+- **Commands**: `/new-project <client>` (skeleton only), `/skeleton-sync` (client projects), `/design [idea]`, `/feature <request>`, `/review <PR>`, `/release [hotfix <name>]`, `/agents`.
 - **Design track** ([`docs/design/DESIGN_WORKFLOW.md`](docs/design/DESIGN_WORKFLOW.md)): brief (gate D1) → one Lovable prompt → approved design (gate D2) → a changeset in `docs/design/changes/`. Lovable builds a React prototype only; the frontend implements the changeset's facts under our architecture and `pnpm design:verify <change>` passes before the PR.
 - **Drift guard**: `tests/orchestration/orchestration.spec.ts` fails CI when personas, pointers or referenced paths drift.
 

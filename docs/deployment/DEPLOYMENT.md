@@ -11,6 +11,12 @@ Sanity or GitHub Actions experience. Every click is written down. Follow the par
 
 **Time needed:** about 1 h 30 the first time.
 
+**Automated:** `/new-project` (run in the skeleton) does Parts 2 to 6 and the first development
+deployment (Part 8) for a new client project, with the same names and values. This guide stays the
+reference for what it creates and the manual path when a step must be redone by hand. It leaves an
+optional key out when its value is empty (Vercel refuses an empty value; an absent key reads as
+empty, the same effect).
+
 ---
 
 ## Table of contents

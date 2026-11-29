@@ -3,6 +3,7 @@
 A production-grade Nuxt 4 + Sanity skeleton for multi-language landing pages (DE/EN), built to start client projects from, by people and AI agents. Code owns the pages, Sanity owns their content.
 
 - **Start a project**: [`docs/NEW_PROJECT.md`](docs/NEW_PROJECT.md) (or `/new-project` with Claude Code).
+- **Skeleton updates in a client project**: `/skeleton-sync` (its `skeleton` branch).
 - **What's core, what's an example**: [`docs/SKELETON.md`](docs/SKELETON.md).
 
 ## Stack

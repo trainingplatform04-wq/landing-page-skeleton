@@ -36,7 +36,9 @@
     "design:capture": "node tests/visual/design.ts capture",
     "design:verify": "node tests/visual/design.ts verify",
     "studio:build": "pnpm --filter landing-page-studio build",
-    "studio:seed": "pnpm --filter landing-page-studio seed"
+    "studio:seed": "pnpm --filter landing-page-studio seed",
+    "new-project": "node tools/new-project/cli.ts",
+    "skeleton-sync": "node tools/skeleton-sync/sync.ts"
   },
   "dependencies": {
     "@nuxt/image": "^2.1.0",

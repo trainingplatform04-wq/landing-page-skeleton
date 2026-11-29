@@ -145,6 +145,15 @@ export default withNuxt(
     },
   },
   {
+    // Command-line tools run by plain Node (`pnpm new-project`, `pnpm skeleton-sync`), not app code:
+    // they call the services' REST APIs (`fetch`) and import their siblings relatively.
+    files: ['tools/**/*.ts'],
+    rules: {
+      'no-restricted-globals': 'off',
+      'no-restricted-imports': 'off',
+    },
+  },
+  {
     // A Node command-line script calling Google's PageSpeed Insights API, not app code.
     files: ['tests/webPerformance/webPerformance.ts'],
     rules: {
