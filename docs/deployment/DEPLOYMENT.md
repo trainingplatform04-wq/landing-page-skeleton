@@ -484,6 +484,9 @@ Same page → **Variables** tab → **New repository variable**, once per row:
 | `DEVELOPMENT_WEBAPP_URL`   | N7    |
 | `DEVELOPMENT_STUDIO_URL`   | N8    |
 
+A client project made by `/new-project` has an eighth, `SKELETON_REPOSITORY` (`owner/name` of the
+skeleton), read by `.github/workflows/skeleton-guard.yml` and `pnpm skeleton-sync`.
+
 Rules:
 
 - URLs are the **exact final URLs**: `https://` + host, no path, no trailing slash, no redirect hop

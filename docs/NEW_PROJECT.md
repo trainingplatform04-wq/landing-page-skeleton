@@ -13,13 +13,13 @@ Projects/
               main      the same commit; nothing deployed to production yet
 ```
 
-| Service | Created                                                                                                                                                   |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, the seven variables        |
-| Sanity  | project in the agency organization, `production` and `development` (public), CORS, seed token, editor invitations                                         |
-| Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token |
-| Google  | a PageSpeed key for the client; with analytics: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published  |
-| Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                  |
+| Service | Created                                                                                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, eight variables (the seven of DEPLOYMENT §6.3 + `SKELETON_REPOSITORY`) |
+| Sanity  | project in the agency organization, `production` and `development` (public), CORS, seed token, editor invitations                                                                                     |
+| Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token                                             |
+| Google  | a PageSpeed key for the client; with analytics: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published                                              |
+| Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                                                              |
 
 The run ends with the first Development deploy (CI, both apps, smoke test, demo content) watched to green.
 

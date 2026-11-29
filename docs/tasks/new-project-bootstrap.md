@@ -71,7 +71,7 @@ designs.
   German was not chosen.
 - **Given** the services, **when** the run ends, **then** Sanity (project, `development` and
   `production` datasets, CORS, seed token, editor invites), Vercel (two projects, every env row,
-  Deployment Protection off, deploy token), GitHub (3 secrets, the Dependabot copy, 7 variables)
+  Deployment Protection off, deploy token), GitHub (3 secrets, the Dependabot copy, 8 variables)
   and, if chosen, GA4 + GTM are configured without the owner typing a value, except EmailJS.
 - **Given** a failure halfway, **when** the command runs again, **then** finished steps are
   skipped and it continues.
@@ -112,7 +112,7 @@ designs.
                    every env row (batch API), deploy token
  7  Google         PageSpeed key; analytics yes: GA4 property + stream, GTM container + publish
  8  EmailJS        guided manual step, 3 values → Vercel
- 9  GitHub config  secrets (+ Dependabot copy), 7 variables, Actions ON, local .env files
+ 9  GitHub config  secrets (+ Dependabot copy), 8 variables, Actions ON, local .env files
 10  Development    run Deploy on develop → watch → smoke + seed → report URLs
 ```
 
