@@ -144,6 +144,16 @@ export const CLIENT_REWRITES: TextRewrite[] = [
     to: ' This project started from the skeleton: its code is the `skeleton` branch.',
   },
   {
+    path: 'docs/legal/go-live-checklist.md',
+    from: 'since the audit (`docs/legal/`)',
+    to: "since the skeleton's audit (`docs/legal/` on the `skeleton` branch)",
+  },
+  {
+    path: '.ai/shared/agents/privacy-officer.md',
+    from: 'and the latest audit in `docs/legal/`.',
+    to: "and the skeleton's audit (`docs/legal/` on the `skeleton` branch).",
+  },
+  {
     path: 'docs/contact/EMAILJS.md',
     from: 'The project accepts this risk (`docs/tasks/contact-auto-reply.md`, Risks)',
     to: 'The skeleton accepts this risk (its task `contact-auto-reply`, Risks, on the `skeleton` branch)',

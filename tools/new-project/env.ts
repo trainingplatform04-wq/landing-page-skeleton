@@ -20,7 +20,8 @@ export function parseEnv(text: string): Record<string, string> {
 export function setEnvValue(text: string, key: string, value: string): string {
   const pattern = new RegExp(`^#?\\s*${key}\\s*=.*$`, 'm')
   const line = `${key}=${value}`
-  if (pattern.test(text)) return text.replace(pattern, line)
+  // A replacer function: `$` in a value is written as it is, never read as a pattern.
+  if (pattern.test(text)) return text.replace(pattern, () => line)
   return `${text.replace(/\n*$/, '\n')}${line}\n`
 }
 

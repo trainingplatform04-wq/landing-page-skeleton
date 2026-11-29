@@ -19,15 +19,30 @@ export interface RunResult {
   stderr: string
 }
 
-const SAFE_ARGUMENT = /^[\w@%+=:,./\\-]+$/
+const SAFE_ARGUMENT = /^[\w@+=:,./\\-]+$/
+/** What `cmd.exe` acts on even inside double quotes: variables, the quote itself, line breaks. */
+const UNQUOTABLE = /["%\r\n]/
 
 /**
  * On Windows most of these tools are `.cmd` shims that Node starts only through a shell, so the
- * arguments are quoted for `cmd.exe`. They are names, ids and addresses, never secrets.
+ * arguments are quoted for `cmd.exe`: inside double quotes `&`, `|`, `<`, `>` and `^` are plain
+ * text. They are names, ids and addresses, never secrets; one `cmd.exe` would still read is
+ * refused rather than escaped.
  */
 export function quoteForShell(argument: string): string {
   if (SAFE_ARGUMENT.test(argument)) return argument
-  return `"${argument.replaceAll('"', '\\"')}"`
+  if (UNQUOTABLE.test(argument)) {
+    throw new Error(`Refusing a command argument with ", % or a line break: ${argument}`)
+  }
+  return `"${argument}"`
+}
+
+/** Free text from the answers (a client or site name) made safe for `quoteForShell`. */
+export function plainText(text: string): string {
+  return text
+    .replace(/["%]/g, '')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
 }
 
 export function run(command: string, args: string[], options: RunOptions = {}): RunResult {

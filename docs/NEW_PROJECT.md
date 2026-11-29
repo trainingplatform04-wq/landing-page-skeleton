@@ -19,7 +19,7 @@ Projects/
 | Sanity  | project in the agency organization, `production` and `development` (public), CORS, seed token, editor invitations                                         |
 | Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token |
 | Google  | a PageSpeed key for the client; with analytics: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published  |
-| Local   | `.env` and `studio/.env` filled: the only local record of the project                                                                                     |
+| Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                  |
 
 The run ends with the first Development deploy (CI, both apps, smoke test, demo content) watched to green.
 

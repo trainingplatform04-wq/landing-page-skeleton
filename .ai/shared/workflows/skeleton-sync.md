@@ -8,7 +8,7 @@ description: >-
 
 # Skeleton Sync
 
-Obey `.ai/shared/workflows/operating-model.md`. Only in a client repository created by `/new-project` (it has the `skeleton` remote). The client's `develop` and `main` have their own history (`feat: setup`), so nothing is merged: the `skeleton` branch is the reference the team reads and copies from.
+Obey `.ai/shared/workflows/operating-model.md`. Only in a client repository created by `/new-project`. A fresh clone has no `skeleton` remote yet: `pnpm skeleton-sync` prints the `git remote add skeleton …` command (from the repository variable `SKELETON_REPOSITORY`) to run once. The client's `develop` and `main` have their own history (`feat: setup`), so nothing is merged: the `skeleton` branch is the reference the team reads and copies from.
 
 ## Steps
 

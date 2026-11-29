@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import type { ContainerExport } from './gtm'
-import { ALL_PAGES_TRIGGER, gtmPlan, tagBody } from './gtm'
+import { ALL_PAGES_TRIGGER, gtmPlan, remainingPlan, tagBody } from './gtm'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const container = JSON.parse(
@@ -59,5 +59,31 @@ describe('tagBody', () => {
 
   it('refuses a tag firing on an unknown trigger', () => {
     expect(() => tagBody({ name: 'x', firingTriggerId: ['404'] }, {})).toThrow(/unknown trigger/)
+  })
+})
+
+describe('remainingPlan (a rerun after a stop halfway)', () => {
+  it('creates everything in an empty workspace', () => {
+    const rest = remainingPlan(plan, { variables: [], triggers: [], tags: [] })
+    expect(rest.variables).toHaveLength(plan.variables.length)
+    expect(rest.triggers).toHaveLength(plan.triggers.length)
+    expect(rest.tags).toHaveLength(plan.tags.length)
+    expect(rest.triggerIds).toEqual({})
+  })
+
+  it('skips what exists by name and reuses the existing trigger ids', () => {
+    const [firstTrigger] = plan.triggers
+    const rest = remainingPlan(plan, {
+      variables: [{ name: 'GA4 measurement ID' }],
+      triggers: [{ name: firstTrigger!.body.name!, triggerId: '77' }],
+      tags: [{ name: 'Google tag - GA4' }],
+    })
+    expect(rest.variables.map(({ name }) => name)).not.toContain('GA4 measurement ID')
+    expect(rest.triggers.map(({ exportId }) => exportId)).not.toContain(firstTrigger!.exportId)
+    expect(rest.triggerIds).toEqual({ [firstTrigger!.exportId]: '77' })
+    expect(rest.tags.map(({ name }) => name)).not.toContain('Google tag - GA4')
+    expect(() =>
+      rest.tags.map((tag) => tagBody(tag, { ...rest.triggerIds, 101: '78' })),
+    ).not.toThrow()
   })
 })

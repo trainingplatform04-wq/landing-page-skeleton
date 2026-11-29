@@ -100,3 +100,33 @@ export function tagBody(
     }),
   }
 }
+
+export interface WorkspaceEntities {
+  variables: { name: string }[]
+  triggers: { name: string; triggerId: string }[]
+  tags: { name: string }[]
+}
+
+/**
+ * What a rerun still has to create after a run stopped halfway (GTM refuses a second entity of the
+ * same name): entities found by name are kept, and existing triggers keep their ids for the tags.
+ */
+export function remainingPlan(
+  plan: GtmPlan,
+  existing: WorkspaceEntities,
+): GtmPlan & { triggerIds: Record<string, string> } {
+  const has = (list: { name: string }[], name?: string) =>
+    list.some((entity) => entity.name === name)
+  const triggerIds: Record<string, string> = {}
+  for (const trigger of plan.triggers) {
+    const found = existing.triggers.find(({ name }) => name === trigger.body.name)
+    if (found) triggerIds[trigger.exportId] = found.triggerId
+  }
+  return {
+    variables: plan.variables.filter(({ name }) => !has(existing.variables, name)),
+    triggers: plan.triggers.filter(({ exportId }) => !triggerIds[exportId]),
+    tags: plan.tags.filter(({ name }) => !has(existing.tags, name)),
+    builtInVariableTypes: plan.builtInVariableTypes,
+    triggerIds,
+  }
+}

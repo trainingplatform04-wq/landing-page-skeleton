@@ -6,7 +6,7 @@
  * agency creates them once by hand (preflight checks them).
  */
 import type { ContainerExport } from './gtm.ts'
-import { gtmPlan, tagBody } from './gtm.ts'
+import { gtmPlan, remainingPlan, tagBody } from './gtm.ts'
 import { run, runJson, step } from './shell.ts'
 
 /** The APIs the agency project needs (`agency` enables them). */
@@ -68,6 +68,22 @@ export class GoogleClient {
       throw new Error(`${method} ${url}: HTTP ${response.status} ${text.slice(0, 500)}`)
     return (text ? JSON.parse(text) : {}) as T
   }
+
+  /** Every item of a list call, page after page (`key`: the list's field, e.g. `properties`). */
+  async list<T>(url: string, key: string): Promise<T[]> {
+    const items: T[] = []
+    let pageToken: string | undefined
+    do {
+      const separator = url.includes('?') ? '&' : '?'
+      const page = await this.request<Record<string, unknown>>(
+        'GET',
+        pageToken ? `${url}${separator}pageToken=${encodeURIComponent(pageToken)}` : url,
+      )
+      items.push(...((page[key] as T[] | undefined) ?? []))
+      pageToken = typeof page.nextPageToken === 'string' ? page.nextPageToken : undefined
+    } while (pageToken)
+    return items
+  }
 }
 
 export interface AnalyticsInput {
@@ -81,9 +97,10 @@ export interface AnalyticsInput {
 
 /** GA4 property + web stream; returns the measurement id (`G-…`). */
 export async function ensureGa4(client: GoogleClient, input: AnalyticsInput): Promise<string> {
-  const { properties = [] } = await client.request<{
-    properties?: { name: string; displayName: string }[]
-  }>('GET', `${ANALYTICS_ADMIN}/v1beta/properties?filter=parent:accounts/${input.accountId}`)
+  const properties = await client.list<{ name: string; displayName: string }>(
+    `${ANALYTICS_ADMIN}/v1beta/properties?filter=parent:accounts/${input.accountId}&pageSize=200`,
+    'properties',
+  )
   const property =
     properties.find(({ displayName }) => displayName === input.name) ??
     (await client.request<{ name: string }>('POST', `${ANALYTICS_ADMIN}/v1beta/properties`, {
@@ -105,9 +122,11 @@ export async function ensureGa4(client: GoogleClient, input: AnalyticsInput): Pr
     { state: 'GOOGLE_SIGNALS_DISABLED' },
   )
 
-  const { dataStreams = [] } = await client.request<{
-    dataStreams?: { name: string; type: string; webStreamData?: { measurementId: string } }[]
-  }>('GET', `${ANALYTICS_ADMIN}/v1beta/${property.name}/dataStreams`)
+  const dataStreams = await client.list<{
+    name: string
+    type: string
+    webStreamData?: { measurementId: string }
+  }>(`${ANALYTICS_ADMIN}/v1beta/${property.name}/dataStreams?pageSize=200`, 'dataStreams')
   const stream =
     dataStreams.find(({ type }) => type === 'WEB_DATA_STREAM') ??
     (await client.request<{ name: string; webStreamData?: { measurementId: string } }>(
@@ -128,6 +147,12 @@ export async function ensureGa4(client: GoogleClient, input: AnalyticsInput): Pr
   const measurementId = stream.webStreamData?.measurementId
   if (!measurementId) throw new Error('GA4 web stream has no measurement id')
   step('GA4 property', 'done', `${input.name}, web stream, 14 months, no Google signals`)
+  // The Admin API has no setting for it (docs/analytics/GTM.md §3, GA4 settings).
+  step(
+    'GA4 ads personalisation',
+    'manual',
+    `analytics.google.com → property ${input.name} → Admin → Data collection and modification → Data collection → Advanced settings to allow for ads personalisation → off for every region`,
+  )
   return measurementId
 }
 
@@ -142,9 +167,9 @@ export async function ensureGtm(
   client: GoogleClient,
   input: { accountId: string; name: string; measurementId: string; container: ContainerExport },
 ): Promise<string> {
-  const { container: containers = [] } = await client.request<{ container?: Container[] }>(
-    'GET',
+  const containers = await client.list<Container>(
     `${TAG_MANAGER}/accounts/${input.accountId}/containers`,
+    'container',
   )
   const existing = containers.find(({ name }) => name === input.name)
   const container =
@@ -176,11 +201,16 @@ export async function ensureGtm(
   const workspacePath = workspace[0]?.path
   if (!workspacePath) throw new Error(`GTM container ${container.publicId} has no workspace`)
 
-  const plan = gtmPlan(input.container, input.measurementId)
+  // A rerun after a stop halfway reuses what the workspace already holds.
+  const plan = remainingPlan(gtmPlan(input.container, input.measurementId), {
+    variables: await client.list(`${TAG_MANAGER}/${workspacePath}/variables`, 'variable'),
+    triggers: await client.list(`${TAG_MANAGER}/${workspacePath}/triggers`, 'trigger'),
+    tags: await client.list(`${TAG_MANAGER}/${workspacePath}/tags`, 'tag'),
+  })
   for (const variable of plan.variables) {
     await client.request('POST', `${TAG_MANAGER}/${workspacePath}/variables`, variable)
   }
-  const triggerIds: Record<string, string> = {}
+  const triggerIds = { ...plan.triggerIds }
   for (const trigger of plan.triggers) {
     const created = await client.request<{ triggerId: string }>(
       'POST',
@@ -249,17 +279,18 @@ export async function deleteAnalytics(
   client: GoogleClient,
   input: { gtmAccountId: string; ga4AccountId: string; name: string },
 ): Promise<void> {
-  const { container: containers = [] } = await client.request<{ container?: Container[] }>(
-    'GET',
+  const containers = await client.list<Container>(
     `${TAG_MANAGER}/accounts/${input.gtmAccountId}/containers`,
+    'container',
   )
   for (const container of containers.filter(({ name }) => name === input.name)) {
     await client.request('DELETE', `${TAG_MANAGER}/${container.path}`)
     step('GTM container', 'done', `${container.publicId} deleted`)
   }
-  const { properties = [] } = await client.request<{
-    properties?: { name: string; displayName: string }[]
-  }>('GET', `${ANALYTICS_ADMIN}/v1beta/properties?filter=parent:accounts/${input.ga4AccountId}`)
+  const properties = await client.list<{ name: string; displayName: string }>(
+    `${ANALYTICS_ADMIN}/v1beta/properties?filter=parent:accounts/${input.ga4AccountId}&pageSize=200`,
+    'properties',
+  )
   for (const property of properties.filter(({ displayName }) => displayName === input.name)) {
     await client.request('DELETE', `${ANALYTICS_ADMIN}/v1beta/${property.name}`)
     step('GA4 property', 'done', `${input.name} moved to the trash`)

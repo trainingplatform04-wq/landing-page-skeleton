@@ -2,6 +2,11 @@
 
 How a fork sets up statistics for its site, without code. Everything here is free. The legal side (consent, privacy text) is in `docs/legal/go-live-checklist.md`.
 
+**Automated by `/new-project`** (client projects from the skeleton):
+
+- §3–§7 are done by the command in the **agency's** GA4 and GTM accounts; the ads personalisation switch of §3 stays a manual click (it prints the path).
+- The agency is then the client's processor and Google its sub-processor: client and agency sign an Art. 28 agreement naming Google (`docs/legal/go-live-checklist.md` §3).
+
 ## 1. What they are
 
 - **Google Analytics 4 (GA4)** counts what visitors do: pages viewed, buttons clicked, forms sent. It shows reports in its own dashboard.

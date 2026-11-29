@@ -25,7 +25,10 @@ function sanity(context: SanityContext, args: string[], allowFailure = false) {
 /** The CLI keeps its login in `~/.config/sanity/config.json` (`sanity debug` names the file). */
 function cliToken(): string | undefined {
   try {
-    const config = JSON.parse(readFileSync(join(homedir(), '.config/sanity/config.json'), 'utf8'))
+    const config: unknown = JSON.parse(
+      readFileSync(join(homedir(), '.config/sanity/config.json'), 'utf8'),
+    )
+    if (typeof config !== 'object' || config === null || !('authToken' in config)) return undefined
     return typeof config.authToken === 'string' ? config.authToken : undefined
   } catch {
     return undefined

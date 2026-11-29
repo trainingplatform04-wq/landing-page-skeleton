@@ -2,7 +2,8 @@
  * `pnpm skeleton-sync`: in a client repository, moves the `skeleton` branch to the skeleton's
  * latest `develop` (a fast-forward, never a rewrite) and prints what changed, for the agent to
  * offer as `/feature` work (`.ai/shared/workflows/skeleton-sync.md`). The client's `develop` and
- * `main` are never touched: their history is separate (decision D3 of /new-project).
+ * `main` are never touched: they started from one `feat: setup` commit without the skeleton's
+ * history, so there is nothing to merge.
  *
  * Run by pnpm: `node tools/skeleton-sync/sync.ts` (Node strips the types).
  */
@@ -19,8 +20,11 @@ function git(args: string[], allowFailure = false): { ok: boolean; stdout: strin
 }
 
 if (!git(['remote'], true).stdout.split(/\s+/).includes('skeleton')) {
+  // A fresh clone has only `origin`: the repository variable names the skeleton (/new-project sets it).
+  const variable = spawnSync('gh', ['variable', 'get', 'SKELETON_REPOSITORY'], { encoding: 'utf8' })
+  const repository = variable.status === 0 ? variable.stdout.trim() : '<owner>/<skeleton>'
   process.stderr.write(
-    '✖ No `skeleton` remote: this is not a client repository from /new-project.\n',
+    `✖ No \`skeleton\` remote. Add it once, then run again:\n  git remote add skeleton https://github.com/${repository}.git\n`,
   )
   process.exit(1)
 }

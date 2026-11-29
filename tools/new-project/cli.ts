@@ -33,7 +33,7 @@ import {
 } from './plan.ts'
 import * as sanity from './sanity.ts'
 import { commitSetup, scaffold } from './scaffold.ts'
-import { run, say, step } from './shell.ts'
+import { plainText, run, say, step } from './shell.ts'
 import * as vercel from './vercel.ts'
 
 const SKELETON_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -82,7 +82,7 @@ async function provision(answers: Answers): Promise<void> {
   const sanityContext = { cwd: join(SKELETON_ROOT, 'studio') }
 
   // GitHub: the repository and its three branches, Actions off so nothing deploys yet (D26).
-  github.createRepository(names.repository, `${answers.siteName}: landing page`)
+  github.createRepository(names.repository, plainText(`${answers.siteName}: landing page`))
   github.setActions(names.repository, false)
   const remotes = run('git', ['remote'], { cwd: target }).stdout
   if (!remotes.split(/\s+/).includes('origin')) {
@@ -101,7 +101,7 @@ async function provision(answers: Answers): Promise<void> {
   } else {
     sanityProjectId = sanity.createProject(
       sanityContext,
-      answers.client,
+      plainText(answers.client),
       answers.sanityOrganization,
     )
     writeEnvValues(webEnvPath, { NUXT_PUBLIC_SANITY_PROJECT_ID: sanityProjectId })
@@ -180,12 +180,24 @@ async function provision(answers: Answers): Promise<void> {
   vercel.ensureEnvRows(studio, studioEnvRows(sanityProjectId))
 
   // GitHub secrets (values handed from one API to the other, never shown) and variables.
-  if (!actionsSecrets.includes('VERCEL_TOKEN')) {
+  // One token, two copies: a missing Dependabot copy alone never mints a second token.
+  const dependabotSecrets = github.secretNames(names.repository, 'dependabot')
+  const tokenCopies = {
+    actions: actionsSecrets.includes('VERCEL_TOKEN'),
+    dependabot: dependabotSecrets.includes('VERCEL_TOKEN'),
+  }
+  if (!tokenCopies.actions && !tokenCopies.dependabot) {
     github.setSecret(
       names.repository,
       'VERCEL_TOKEN',
       vercel.createDeployToken(`github-actions-${answers.slug}`),
       ['actions', 'dependabot'],
+    )
+  } else if (!tokenCopies.actions || !tokenCopies.dependabot) {
+    step(
+      'Secret VERCEL_TOKEN',
+      'manual',
+      `only the ${tokenCopies.actions ? 'Actions' : 'Dependabot'} copy exists: rotate it (docs/deployment/DEPLOYMENT.md §12.5) to set both`,
     )
   }
   if (!actionsSecrets.includes('SANITY_TOKEN')) {
@@ -195,13 +207,14 @@ async function provision(answers: Answers): Promise<void> {
       sanity.createSeedToken(sanityContext, sanityProjectId),
     )
   }
-  github.setVariables(
-    names.repository,
-    githubVariables(
+  github.setVariables(names.repository, {
+    ...githubVariables(
       { orgId: webapp.accountId, webappProjectId: webapp.id, studioProjectId: studio.id },
       urls,
     ),
-  )
+    // Read by .github/workflows/skeleton-guard.yml and pnpm skeleton-sync.
+    SKELETON_REPOSITORY: answers.skeletonRepository,
+  })
 
   sanity.inviteEditors(sanityContext, sanityProjectId, answers.editors)
   say(

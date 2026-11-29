@@ -42,7 +42,7 @@ designs.
 | D15 | Accounts                    | Agency accounts: one Vercel (Hobby for now), one Sanity **organization**, one GTM + one GA4 account, one **new dedicated** Google Cloud project                       |
 | D16 | Agency one-time setup       | **Inside `/new-project`**: the first run detects what is missing and walks the owner through it                                                                       |
 | D17 | Tooling                     | A Node script using `gh`, `sanity`, `vercel`, `gcloud` and REST APIs                                                                                                  |
-| D18 | Local state                 | Only `.env` and `studio/.env`; a rerun finds finished steps by looking them up by name                                                                                |
+| D18 | Local state                 | Only the web app's and the Studio's `.env` files; a rerun finds finished steps by looking them up by name                                                             |
 | D19 | Reruns                      | Resumable: each step skips itself when already done                                                                                                                   |
 | D20 | Gate                        | G1 (plan) before anything is created outside the machine                                                                                                              |
 | D21 | Analytics                   | Asked yes/no; yes = GA4 property + web stream and GTM container (from `docs/analytics/gtm-container.json`) created by API, published, `NUXT_PUBLIC_GTM_ID` set        |

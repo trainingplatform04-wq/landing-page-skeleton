@@ -33,6 +33,12 @@ describe('setEnvValue', () => {
     expect(text).not.toContain('# NUXT_PUBLIC_SITE_NAME')
   })
 
+  it('writes a value with $ patterns unchanged', () => {
+    expect(parseEnv(setEnvValue(EXAMPLE, 'NUXT_SITE_ENV', 'a$&b$1'))).toMatchObject({
+      NUXT_SITE_ENV: 'a$&b$1',
+    })
+  })
+
   it('appends a new key with one line break', () => {
     expect(setEnvValue('A=1\n\n', 'B', '2')).toBe('A=1\nB=2\n')
   })

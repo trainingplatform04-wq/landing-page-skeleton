@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 env:
-  # The skeleton every client project starts from (public).
-  SKELETON_REPOSITORY: trainingplatform04-wq/landing-page-skeleton
+  # The skeleton this client project started from (public), set by /new-project.
+  SKELETON_REPOSITORY: ${{ vars.SKELETON_REPOSITORY }}
 
 jobs:
   guard:
@@ -46,6 +46,10 @@ jobs:
         env:
           PUSHED: ${{ github.sha }}
         run: |
+          if [[ -z "$SKELETON_REPOSITORY" ]]; then
+            echo "::error::Repository variable SKELETON_REPOSITORY (owner/name of the skeleton) is missing."
+            exit 1
+          fi
           git fetch --quiet "https://github.com/${SKELETON_REPOSITORY}.git" develop
           if git merge-base --is-ancestor "$PUSHED" FETCH_HEAD; then exit 0; fi
           echo "::error::$PUSHED is not a commit of ${SKELETON_REPOSITORY} develop. Reset the skeleton branch with /skeleton-sync."

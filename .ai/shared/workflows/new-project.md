@@ -47,7 +47,7 @@ Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in 
 
 ## Step 2: Plan → 🚦 Gate G1
 
-Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the screens that become changesets, and the list of what will be created (GitHub repository, Sanity project, two Vercel projects, PageSpeed key, GA4 property and GTM container if analytics). **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
+Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the privacy text with or without its statistics section, the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the screens that become changesets, and the list of what will be created (GitHub repository, Sanity project, two Vercel projects, PageSpeed key, GA4 property and GTM container if analytics). **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
 
 ## Step 3: The local project
 
@@ -56,7 +56,7 @@ Show, as the Tech Lead: the names and addresses (`projectNames`), the languages 
    - **backend-engineer**, languages (D8, D9): `constants/routes.constants.ts` paths for every locale; `i18n/locales/<code>.json` for every locale, translated from `en.json`, and the files of dropped locales removed; `studio/seed/seed.copy.ts` keyed by the new locales; E2E fixtures (`tests/e2e/sanity/fixtures.ts`) and every spec that names a path or a language. `pnpm typecheck` lists what still names a removed locale.
    - **backend-engineer**, legal (D10): DE, AT, CH keep Impressum and Datenschutz; any other country gets a legal notice and a privacy policy (route paths and seed texts for that country's law, marked for the lawyer check of `docs/legal/go-live-checklist.md`).
    - **backend-engineer**, examples: each removed example's row of `docs/SKELETON.md`.
-   - **backend-engineer**, seed (D13, D14): the demo copy rewritten for the client's business in every language, same structure, demo images kept; the business details given go into the business profile and imprint seed.
+   - **backend-engineer**, seed (D13, D14): the demo copy rewritten for the client's business in every language, same structure, demo images kept; the business details given go into the business profile and imprint seed. **Analytics no**: the privacy seed text loses its statistics section (GTM, GA4, the `_ga` cookies) in every locale, so it names no tool the site doesn't use.
    - **designer-engineer**, Lovable (D27–D30), with a project only: read its theme with the free tools (`read_file` on its CSS/Tailwind theme) → `app.config.ts`, `assets/css/main.css`, fonts self-hosted; bind it in `docs/design/design-system.md`; write the conventions with `set_project_knowledge` (DESIGN_WORKFLOW §6.2–6.3). For every **approved** screen: the D2 outputs of DESIGN_WORKFLOW §10 (changeset, `docs/design/pages/<page>.md`, task `docs/tasks/<page>.md`). Unapproved screens: listed in the hand-back as `/design` backlog. Never spend credits.
    - **devops-engineer**: the client's `README.md` (name, addresses, commands).
 3. **qa-engineer**: `pnpm typegen`, then the full local gates (`docs/conventions/CODING_STANDARDS.md` §7, D31). Fix until green.
@@ -68,6 +68,8 @@ Show, as the Tech Lead: the names and addresses (`projectNames`), the languages 
 
 Blocker (operating-model §2): Vercel can't see the repository → the owner opens <https://github.com/settings/installations> → **Vercel** → **Configure** → repository access **All repositories** (or add `<slug>`) → **Save**; then run `provision` again.
 
+Steps marked ✋ in its output are the owner's (the API offers no setting): with analytics, **GA4 ads personalisation off**, at the click path printed.
+
 ## Step 5: EmailJS (D23)
 
 Guide the owner through `docs/contact/EMAILJS.md` on the **client's own** EmailJS account. The owner writes the three `NUXT_PUBLIC_EMAILJS_*` values into `../<slug>/.env` (never in the chat), then run `pnpm new-project emailjs --answers <file>`. If the owner defers it, the contact page shows an email link and the hand-back lists it.
@@ -78,7 +80,7 @@ Guide the owner through `docs/contact/EMAILJS.md` on the **client's own** EmailJ
 
 ## Step 7: Hand-back
 
-The repository, the Development addresses (web app, Studio), what was created, and what is left for the owner: EmailJS if deferred, the Vercel plan before going live (D15: Hobby forbids commercial use), the lawyer check, the `/design` backlog. Delete the answers file.
+The repository, the Development addresses (web app, Studio), what was created, and what is left for the owner: every ✋ step of the run (GA4 ads personalisation), with analytics the **Art. 28 agreement** between the client and the agency naming Google as sub-processor (`docs/legal/go-live-checklist.md` §3, before G2), EmailJS if deferred, the Vercel plan before going live (D15: Hobby forbids commercial use), the lawyer check, the `/design` backlog. Delete the answers file.
 
 ## Throwaway test (D32)
 
