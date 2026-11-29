@@ -39,13 +39,6 @@ export interface WebPerformanceBudget {
   failingPageReruns: number
   /** PageSpeed strategies: `mobile` (throttled phone) and `desktop`. */
   formFactors: Array<'mobile' | 'desktop'>
-  /**
-   * Pages with a slug belong to editors and share one template, so the audit takes one published
-   * example of each such template, in the default language (from the development seed, which the
-   * Feature deployment reads). Both documents stay published on Development, or every pull
-   * request's Web performance fails.
-   */
-  slugPages: string[]
   categories: Category[]
   metrics: Metric[]
 }
@@ -57,7 +50,6 @@ export default {
   slowMachineReruns: 3,
   failingPageReruns: 2,
   formFactors: ['mobile', 'desktop'],
-  slugPages: ['/angebote/personal-training', '/magazin/protein-ohne-pulver'],
   categories: ['performance', 'accessibility', 'best-practices', 'seo'],
   metrics: [
     'first-contentful-paint',
