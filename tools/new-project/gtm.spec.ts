@@ -83,7 +83,12 @@ describe('remainingPlan (a rerun after a stop halfway)', () => {
     expect(rest.triggerIds).toEqual({ [firstTrigger!.exportId]: '77' })
     expect(rest.tags.map(({ name }) => name)).not.toContain('Google tag - GA4')
     expect(() =>
-      rest.tags.map((tag) => tagBody(tag, { ...rest.triggerIds, 101: '78' })),
+      rest.tags.map((tag) =>
+        tagBody(tag, {
+          ...Object.fromEntries(rest.triggers.map(({ exportId }) => [exportId, `new-${exportId}`])),
+          ...rest.triggerIds,
+        }),
+      ),
     ).not.toThrow()
   })
 })

@@ -160,8 +160,8 @@ export const CLIENT_REWRITES: TextRewrite[] = [
   },
   {
     path: '.ai/shared/workflows/operating-model.md',
-    from: 'the About page (brief `0003`, its changeset in\n  `docs/design/changes/`, the code in `components/About*`)',
-    to: 'the About page (brief `0003` and its changeset on the\n  `skeleton` branch, the code in `components/About*`)',
+    from: '(briefs\n  `0001`, `0002`, their changesets in `docs/design/changes/`, the code in',
+    to: '(briefs\n  `0001`, `0002` and their changesets on the `skeleton` branch, the code in',
   },
 ]
 

@@ -37,7 +37,7 @@ Ask with the option dialog, a recommendation first, in batches of up to four; fr
 1. Client name (→ slug, shown) and site name.
 2. Country (ISO code; decides the legal pages, D10), time zone, currency (two direct questions, D11).
 3. Default language, other languages (any, D8).
-4. Examples to keep (`docs/SKELETON.md`): About, FAQ, Testimonials, Home sections.
+4. Examples to keep (`docs/SKELETON.md`): About, FAQ, Testimonials, Offers, Magazine, Home sections.
 5. Business details, optional (D13): legal name, address, email, phone.
 6. Lovable project (list the workspace's projects with the `lovable` MCP, or "none", D29). With a project: list its screens (`src/routes/*.tsx`) and ask which are **approved** (multi-select, D28).
 7. Analytics yes/no (D21). Sanity editor emails (D24).

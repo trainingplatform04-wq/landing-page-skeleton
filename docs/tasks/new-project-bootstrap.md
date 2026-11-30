@@ -123,7 +123,7 @@ auto-deploys are already disabled in `vercel.json` (D26).
 ### 2. Question round (one round, options)
 
 Client name (→ slug) · site name · country (→ legal pages) · time zone · currency · default
-language · other languages · examples to keep (About, FAQ, Testimonials, Home sections) ·
+language · other languages · examples to keep (About, FAQ, Testimonials, Offers, Magazine, Home sections) ·
 business details (optional) · Lovable project (list from the workspace, or none) · approved
 screens (if a Lovable project) · analytics yes/no · Sanity editor emails · EmailJS now or later.
 
