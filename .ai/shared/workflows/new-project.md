@@ -92,4 +92,4 @@ The repository, the Development addresses (web app, Studio), what was created, a
 
 ## Throwaway test (D32)
 
-`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created (Vercel projects and token, Sanity project, PageSpeed key, GA4 property, GTM container, GitHub repository). Only for a test project, with the owner's go; the local folder and the client accounts of Step 2b (Sanity organization, GTM and GA4 accounts) are left for the owner to delete by hand.
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created (Vercel projects and token, Sanity project, GA4 property, GTM container, GitHub repository). Only for a test project, with the owner's go; the local folder and the client accounts of Step 2b (Sanity organization, GTM and GA4 accounts) are left for the owner to delete by hand.

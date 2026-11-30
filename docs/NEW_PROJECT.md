@@ -13,13 +13,13 @@ Projects/
               main      the same commit; nothing deployed to production yet
 ```
 
-| Service | Created                                                                                                                                                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, eight variables (the seven of DEPLOYMENT §6.3 + `SKELETON_REPOSITORY`) |
-| Sanity  | project in the client's own organization, `production` and `development` (public), CORS, seed token, the client's Gmail and other editors invited as Editors                                          |
-| Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token                                             |
-| Google  | a PageSpeed key for the client; with analytics, in the client's own GA4 and GTM accounts: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published    |
-| Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                                                              |
+| Service | Created                                                                                                                                                                                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, eight variables (the seven of DEPLOYMENT §6.3 + `SKELETON_REPOSITORY`)                                                                  |
+| Sanity  | project in the client's own organization, `production` and `development` (public), CORS, seed token, the client's Gmail and other editors invited as Editors                                                                                                           |
+| Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token                                                                                                              |
+| Google  | the agency's one PageSpeed key (shared by every client, created by the first run, kept by cleanup); with analytics, in the client's own GA4 and GTM accounts: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published |
+| Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                                                                                                                               |
 
 The run ends with the first Development deploy (CI, both apps, smoke test, demo content) watched to green.
 
@@ -50,4 +50,4 @@ With a Lovable project, its theme (colours, radius, fonts) becomes our tokens on
 
 ## 5. A test project
 
-`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created, for a throwaway test only. The local folder and the client's Sanity organization, GTM and GA4 accounts stay for you to remove.
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created, for a throwaway test only (the shared PageSpeed key stays). The local folder and the client's Sanity organization, GTM and GA4 accounts stay for you to remove.

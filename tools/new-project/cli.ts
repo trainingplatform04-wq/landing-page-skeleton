@@ -136,7 +136,7 @@ async function provision(answers: Answers): Promise<void> {
     github.setSecret(
       names.repository,
       'PAGESPEED_API_KEY',
-      google.createPageSpeedKey(answers.google.projectId, answers.slug),
+      google.ensurePageSpeedKey(answers.google.projectId),
     )
   }
   let gtmId = ''
@@ -296,7 +296,6 @@ async function cleanup(answers: Answers): Promise<void> {
   vercel.deleteProject(names.studio)
   vercel.deleteDeployToken(`github-actions-${answers.slug}`)
   if (sanityProjectId) await sanity.deleteProject(sanityProjectId)
-  google.deletePageSpeedKey(answers.google.projectId, answers.slug)
   if (answers.analytics && answers.google.gtmAccountId && answers.google.ga4AccountId) {
     await google.deleteAnalytics(new google.GoogleClient(answers.google.projectId), {
       gtmAccountId: answers.google.gtmAccountId,

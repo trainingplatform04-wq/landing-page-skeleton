@@ -1,6 +1,6 @@
 /**
  * Google through `gcloud` and the REST APIs, in the agency's Google Cloud project (D15): the
- * PageSpeed key of each client (D22) and, with analytics (D21), the GA4 property and web stream
+ * one PageSpeed key every client shares (D22) and, with analytics (D21), the GA4 property and web stream
  * (settings of docs/analytics/GTM.md §3) and the GTM container built from
  * `docs/analytics/gtm-container.json`, published, in the client's own GA4 and GTM accounts. Accounts
  * can't be created by API: the owner creates them by hand for every client (preflight lists them).
@@ -244,24 +244,14 @@ export async function ensureGtm(
   return container.publicId
 }
 
-/** A PageSpeed Insights key for one client (D22), restricted to that API. */
-export function createPageSpeedKey(projectId: string, slug: string): string {
-  const created = runJson<{ response?: { keyString?: string }; keyString?: string }>('gcloud', [
-    'services',
-    'api-keys',
-    'create',
-    `--project=${projectId}`,
-    `--display-name=${slug}-pagespeed`,
-    '--api-target=service=pagespeedonline.googleapis.com',
-    '--format=json',
-  ])
-  const key = created.response?.keyString ?? created.keyString
-  if (!key) throw new Error('gcloud did not return the PageSpeed key')
-  step('PageSpeed key', 'done', `${slug}-pagespeed`)
-  return key
-}
+/** The display name of the one PageSpeed key every client shares (D22). */
+export const PAGESPEED_KEY_NAME = 'pagespeed'
 
-export function deletePageSpeedKey(projectId: string, slug: string): void {
+/**
+ * The shared PageSpeed Insights key (D22), restricted to that API: created by the first run, read
+ * back by every later one. Cleanup never deletes it: other clients use it.
+ */
+export function ensurePageSpeedKey(projectId: string): string {
   const keys = runJson<{ name: string; displayName: string }[]>('gcloud', [
     'services',
     'api-keys',
@@ -269,10 +259,32 @@ export function deletePageSpeedKey(projectId: string, slug: string): void {
     `--project=${projectId}`,
     '--format=json',
   ])
-  for (const key of keys.filter(({ displayName }) => displayName === `${slug}-pagespeed`)) {
-    run('gcloud', ['services', 'api-keys', 'delete', key.name, '--quiet'])
-    step('PageSpeed key', 'done', `${slug}-pagespeed deleted`)
+  const existing = keys.find(({ displayName }) => displayName === PAGESPEED_KEY_NAME)
+  if (existing) {
+    const { keyString } = runJson<{ keyString?: string }>('gcloud', [
+      'services',
+      'api-keys',
+      'get-key-string',
+      existing.name,
+      '--format=json',
+    ])
+    if (!keyString) throw new Error('gcloud did not return the PageSpeed key')
+    step('PageSpeed key', 'skipped', `${PAGESPEED_KEY_NAME} (shared)`)
+    return keyString
   }
+  const created = runJson<{ response?: { keyString?: string }; keyString?: string }>('gcloud', [
+    'services',
+    'api-keys',
+    'create',
+    `--project=${projectId}`,
+    `--display-name=${PAGESPEED_KEY_NAME}`,
+    '--api-target=service=pagespeedonline.googleapis.com',
+    '--format=json',
+  ])
+  const key = created.response?.keyString ?? created.keyString
+  if (!key) throw new Error('gcloud did not return the PageSpeed key')
+  step('PageSpeed key', 'done', `${PAGESPEED_KEY_NAME} (shared)`)
+  return key
 }
 
 export async function deleteAnalytics(
