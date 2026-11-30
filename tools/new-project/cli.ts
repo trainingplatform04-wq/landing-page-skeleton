@@ -3,7 +3,7 @@
  * (`.ai/shared/workflows/new-project.md` runs it between the owner's questions and the agent's
  * work). Every command is safe to run again: a finished step is found and skipped (D19).
  *
- *   preflight   tools, sign-ins and the agency accounts: a JSON report, nothing created
+ *   preflight   tools, sign-ins, the agency project and the organizations/accounts: a JSON report, nothing created
  *   agency      once (D16): the agency's Google Cloud project and its APIs (--google-project <id>)
  *   scaffold    ../<slug>: the skeleton branch + develop with the mechanical changes (local only)
  *   commit      `feat: setup` on develop, main at the same commit (after the local gates)

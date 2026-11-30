@@ -4,7 +4,7 @@ How a fork sets up statistics for its site, without code. Everything here is fre
 
 **Automated by `/new-project`** (client projects from the skeleton):
 
-- §3–§7 are done by the command in the **agency's** GA4 and GTM accounts; the ads personalisation switch of §3 stays a manual click (it prints the path).
+- §3–§7 are done by the command in the **client's own** GA4 and GTM accounts, which the agency owner creates by hand during the run (no API creates accounts); the ads personalisation switch of §3 stays a manual click (it prints the path).
 - The agency is then the client's processor and Google its sub-processor: client and agency sign an Art. 28 agreement naming Google (`docs/legal/go-live-checklist.md` §3).
 
 ## 1. What they are

@@ -2,8 +2,8 @@
  * Google through `gcloud` and the REST APIs, in the agency's Google Cloud project (D15): the
  * PageSpeed key of each client (D22) and, with analytics (D21), the GA4 property and web stream
  * (settings of docs/analytics/GTM.md §3) and the GTM container built from
- * `docs/analytics/gtm-container.json`, published. GA4 and GTM accounts can't be created by API: the
- * agency creates them once by hand (preflight checks them).
+ * `docs/analytics/gtm-container.json`, published, in the client's own GA4 and GTM accounts. Accounts
+ * can't be created by API: the owner creates them by hand for every client (preflight lists them).
  */
 import type { ContainerExport } from './gtm.ts'
 import { gtmPlan, remainingPlan, tagBody } from './gtm.ts'

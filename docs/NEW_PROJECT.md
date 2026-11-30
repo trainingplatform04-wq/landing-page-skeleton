@@ -16,9 +16,9 @@ Projects/
 | Service | Created                                                                                                                                                                                               |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GitHub  | private repository, default branch `develop`, secrets `VERCEL_TOKEN` (+ Dependabot copy), `SANITY_TOKEN`, `PAGESPEED_API_KEY`, eight variables (the seven of DEPLOYMENT §6.3 + `SKELETON_REPOSITORY`) |
-| Sanity  | project in the agency organization, `production` and `development` (public), CORS, seed token, editor invitations                                                                                     |
+| Sanity  | project in the client's own organization, `production` and `development` (public), CORS, seed token, the client's Gmail and other editors invited as Editors                                          |
 | Vercel  | `<slug>-webapp` and `<slug>-studio`, Node 24, Deployment Protection off, every env row of `docs/deployment/DEPLOYMENT.md` §3.2 and §4.2, the deploy token                                             |
-| Google  | a PageSpeed key for the client; with analytics: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published                                              |
+| Google  | a PageSpeed key for the client; with analytics, in the client's own GA4 and GTM accounts: a GA4 property and web stream, a GTM container built from `docs/analytics/gtm-container.json`, published    |
 | Local   | the web app's and the Studio's `.env` files filled: the only local record of the project                                                                                                              |
 
 The run ends with the first Development deploy (CI, both apps, smoke test, demo content) watched to green.
@@ -27,9 +27,10 @@ The run ends with the first Development deploy (CI, both apps, smoke test, demo 
 
 | When                      | You                                                                                                                                                     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; create the agency's Sanity organization, GTM account and GA4 account (the agent guides you)          |
+| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; the agent creates the agency's Google Cloud project                                                  |
 | Every run: questions      | Pick the answers: client, languages, country, time zone, currency, examples, business details, Lovable project and approved screens, analytics, editors |
 | Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                            |
+| Every run: accounts       | Create the client's Sanity organization and, with analytics, its GTM and GA4 accounts (the agent guides you; no API creates them)                       |
 | Every run: EmailJS        | Set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                                 |
 | Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                        |
 
@@ -49,4 +50,4 @@ With a Lovable project, its theme (colours, radius, fonts) becomes our tokens on
 
 ## 5. A test project
 
-`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created, for a throwaway test only. The local folder stays for you to remove.
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created, for a throwaway test only. The local folder and the client's Sanity organization, GTM and GA4 accounts stay for you to remove.

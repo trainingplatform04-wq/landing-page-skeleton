@@ -1,6 +1,6 @@
 /**
  * Sanity through its CLI (run from the skeleton's `studio/`, where it is installed): the project in
- * the agency organization (D15), the two public datasets, CORS (DEPLOYMENT.md §2.3), the
+ * the client's own organization (D15), the two public datasets, CORS (DEPLOYMENT.md §2.3), the
  * development seed token (§6.2) and the editors' invitations (D24). Organizations are read from the
  * Management API with the CLI's own login.
  */

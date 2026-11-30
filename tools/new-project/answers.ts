@@ -63,18 +63,19 @@ export const AnswersSchema = z
     /** The first one is the default language, served without a URL prefix (D8). */
     locales: z.array(LocaleSchema).min(1),
     analytics: z.boolean(),
-    /** Invited to Sanity as Editors (D24). */
+    /** Invited to Sanity as Editors (D24): the client's Gmail first, then any other editor. */
     editors: z.array(z.string().email()),
     githubOwner: z.string().min(1),
     /** The skeleton on GitHub (`owner/name`): the source of the `skeleton` branch (D3). */
     skeletonRepository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+    /** The client's own Sanity organization, created by the owner after G1 (D15). */
     sanityOrganization: z.string().min(1),
     google: z.object({
       /** The agency's Google Cloud project (D15). */
       projectId: z.string().min(1),
-      /** The agency's GTM account (`accounts/<id>` without the prefix), with analytics only. */
+      /** The client's GTM account (`accounts/<id>` without the prefix), with analytics only (D15). */
       gtmAccountId: z.string().optional(),
-      /** The agency's GA4 account id, with analytics only. */
+      /** The client's GA4 account id, with analytics only (D15). */
       ga4AccountId: z.string().optional(),
     }),
   })

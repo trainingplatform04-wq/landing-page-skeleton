@@ -3,8 +3,8 @@ name: new-project
 description: >-
   Creates a client project from the skeleton: one question round, plan gate G1, the
   folder next to the skeleton with a `skeleton` branch and a `feat: setup` commit on
-  main and develop, GitHub, Sanity, Vercel, Google (PageSpeed, GA4, GTM), the EmailJS
-  step, and a verified Development site.
+  main and develop, the client's own Sanity organization and GA4 + GTM accounts, GitHub,
+  Sanity, Vercel, Google (PageSpeed, GA4, GTM), the EmailJS step, and a verified Development site.
 ---
 
 # New Project
@@ -17,18 +17,15 @@ Values never appear in chat, files or commits (operating-model §6): the command
 
 Run `pnpm new-project preflight` (add `--google-project <id>` once the agency project exists; without it, find the project with `gcloud projects list --filter=labels.purpose=landing-agency`). For every missing item, give the owner the exact action and wait for "done", then run preflight again:
 
-| Missing                       | The owner does                                                                                                                                                                                                                |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `github` not the repo owner   | `! gh auth login` with the account that owns client repositories (D2)                                                                                                                                                         |
-| `vercel: false`               | `! vercel login`                                                                                                                                                                                                              |
-| `sanity: false`               | `! cd studio && pnpm exec sanity login`                                                                                                                                                                                       |
-| no `sanityOrganizations`      | <https://www.sanity.io/manage> → **Create organization** (free)                                                                                                                                                               |
-| `google: null` / no project   | Agree an id with the owner (globally unique, e.g. `landing-agency-<4 digits>`), then run `pnpm new-project agency --google-project <id>` (creates it, enables the APIs, labels it)                                            |
-| `credentials: false`          | `! <adcLogin from the report>`, then `! gcloud auth application-default set-quota-project <id>`                                                                                                                               |
-| `apis` not empty              | `pnpm new-project agency --google-project <id>` again                                                                                                                                                                         |
-| no `gtmAccounts`              | <https://tagmanager.google.com> → **Create account**: the agency's name, country, a first container named `agency` (Web), accept the terms with the data processing terms. The API can't create accounts                      |
-| no `ga4Accounts`              | <https://analytics.google.com> → **Admin → Create account**: the agency's name, untick every data sharing option, a first property named `agency`, accept the terms with the data processing terms (docs/analytics/GTM.md §3) |
-| Lovable MCP not authenticated | `/mcp` → `lovable` → authenticate (docs/design/DESIGN_WORKFLOW.md §6.1)                                                                                                                                                       |
+| Missing                       | The owner does                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github` not the repo owner   | `! gh auth login` with the account that owns client repositories (D2)                                                                                                              |
+| `vercel: false`               | `! vercel login`                                                                                                                                                                   |
+| `sanity: false`               | `! cd studio && pnpm exec sanity login`                                                                                                                                            |
+| `google: null` / no project   | Agree an id with the owner (globally unique, e.g. `landing-agency-<4 digits>`), then run `pnpm new-project agency --google-project <id>` (creates it, enables the APIs, labels it) |
+| `credentials: false`          | `! <adcLogin from the report>`, then `! gcloud auth application-default set-quota-project <id>`                                                                                    |
+| `apis` not empty              | `pnpm new-project agency --google-project <id>` again                                                                                                                              |
+| Lovable MCP not authenticated | `/mcp` → `lovable` → authenticate (docs/design/DESIGN_WORKFLOW.md §6.1)                                                                                                            |
 
 ## Step 1: Questions (one round, options to pick)
 
@@ -40,14 +37,25 @@ Ask with the option dialog, a recommendation first, in batches of up to four; fr
 4. Examples to keep (`docs/SKELETON.md`): About, FAQ, Testimonials, Offers, Magazine, Home sections.
 5. Business details, optional (D13): legal name, address, email, phone.
 6. Lovable project (list the workspace's projects with the `lovable` MCP, or "none", D29). With a project: list its screens (`src/routes/*.tsx`) and ask which are **approved** (multi-select, D28).
-7. Analytics yes/no (D21). Sanity editor emails (D24).
-8. When preflight found several Sanity organizations, GTM or GA4 accounts: which one.
+7. Analytics yes/no (D21). The client's Gmail (one per client, created by the owner) and any other Sanity editor emails (D24): all invited to Sanity as Editors, never to GitHub.
 
-Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in the OS temp folder, never in a repository. `skeletonRepository` is this repository's `owner/name`.
+Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in the OS temp folder, never in a repository. `skeletonRepository` is this repository's `owner/name`. The account ids (`sanityOrganization`, `google.gtmAccountId`, `google.ga4AccountId`) are added in Step 2b, before the first command reads the file.
 
 ## Step 2: Plan → 🚦 Gate G1
 
-Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the privacy text with or without its statistics section, the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the screens that become changesets, and the list of what will be created (GitHub repository, Sanity project, two Vercel projects, PageSpeed key, GA4 property and GTM container if analytics). **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
+Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the privacy text with or without its statistics section, the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the screens that become changesets, and the list of what will be created: the client accounts the owner creates (Sanity organization; GTM and GA4 accounts if analytics), then the GitHub repository (private, under `githubOwner`), Sanity project, two Vercel projects (the owner's personal account), PageSpeed key, GA4 property and GTM container if analytics. **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
+
+## Step 2b: The client's accounts (owner, every run, D15)
+
+Right after the approval, the owner creates the client's own accounts by hand (no API creates them), each named after the client, and says "done":
+
+| Account                 | The owner does                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sanity organization     | <https://www.sanity.io/manage> → **Create organization**: the client's name (free)                                                                                                                                                                                                                                         |
+| GTM account (analytics) | <https://tagmanager.google.com> → **Create account**: the client's name, country, a first container named `<slug>` (Web), accept the terms with the data processing terms                                                                                                                                                  |
+| GA4 account (analytics) | <https://analytics.google.com> → **Admin → Create account**: the client's name, untick every data sharing option, a first property named `<slug>` with the client's time zone and currency, accept the terms with the data processing terms (docs/analytics/GTM.md §3); leave the data stream step, the command creates it |
+
+Then run `pnpm new-project preflight --google-project <id>`, pick the new organization and accounts by name, and write their ids into the answers file (`sanityOrganization`, `google.gtmAccountId`, `google.ga4AccountId`). The command reuses the container and the property named `<slug>`.
 
 ## Step 3: The local project
 
@@ -84,4 +92,4 @@ The repository, the Development addresses (web app, Studio), what was created, a
 
 ## Throwaway test (D32)
 
-`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created (Vercel projects and token, Sanity project, PageSpeed key, GA4 property, GTM container, GitHub repository). Only for a test project, with the owner's go; the local folder is left for the owner.
+`pnpm new-project cleanup --answers <file> --confirm <slug>` deletes everything a run created (Vercel projects and token, Sanity project, PageSpeed key, GA4 property, GTM container, GitHub repository). Only for a test project, with the owner's go; the local folder and the client accounts of Step 2b (Sanity organization, GTM and GA4 accounts) are left for the owner to delete by hand.
