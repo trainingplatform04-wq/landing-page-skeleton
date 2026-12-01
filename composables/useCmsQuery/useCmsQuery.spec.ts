@@ -47,6 +47,20 @@ describe('useCmsQuery', () => {
     })
   })
 
+  it('reuses the answer the server already sent, an empty one included, without asking again', async () => {
+    const titles = await mountComposable(
+      () => {
+        // What the server answered for a language without the document: `null`.
+        useNuxtApp().payload.data['titles:en:d'] = null
+        return useCmsQuery('titles', titlesQuery, { slug: 'd' }, { optional: true })
+      },
+      { route: '/en' },
+    )
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(titles).toBeNull()
+  })
+
   it('returns null instead when the content is optional', async () => {
     fetchMock.mockRejectedValue(new Error('Network failure'))
     const titles = await mountComposable(() =>
