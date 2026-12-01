@@ -71,7 +71,8 @@ export function ensureEnvRows(project: VercelProject, rows: VercelEnvRow[]): voi
     `/v9/projects/${project.id}/env`,
   )
   const missing = missingRows(rows, envs)
-  if (missing.length) api(`/v10/projects/${project.id}/env`, 'POST', missing)
+  // One row per call: `vercel api --input` refuses an array body ("Invalid JSON").
+  for (const row of missing) api(`/v10/projects/${project.id}/env`, 'POST', row)
   step(`Vercel env ${project.name}`, missing.length ? 'done' : 'skipped', `${missing.length} rows`)
 }
 

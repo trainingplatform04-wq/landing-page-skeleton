@@ -25,7 +25,7 @@ lastUpdated: 'YYYY-MM-DD'
 
 ## 🤖 AI Execution Workflow (Claude / Antigravity)
 
-_AI agents run `.ai/shared/workflows/feature-orchestration.md` from Step 2, under `.ai/shared/workflows/operating-model.md`. They stop only at Gate G1 (plan) and Gate G2 (production):_
+_AI agents run `.ai/shared/workflows/feature-orchestration.md` from Step 2, under `.ai/shared/workflows/operating-model.md`. They stop only at Gate G1 (plan), the owner review of the PR (R) and Gate G2 (production):_
 
 1. **Plan → 🚦 Gate G1**: the Tech Lead plan, approved by a human before any code.
 2. **Branch**: `feat/[feature-name]` from `develop`.
@@ -33,7 +33,7 @@ _AI agents run `.ai/shared/workflows/feature-orchestration.md` from Step 2, unde
 4. **Local gates**: `docs/conventions/CODING_STANDARDS.md` §7 (`pnpm verify` + E2E). Fix everything.
 5. **Commit & PR**: Conventional Commits, push, `gh pr create --base develop`, set `status: 'Review'` above.
 6. **Code Review Loop**: `.ai/shared/workflows/code-review-loop.md`. Fresh reviewer subagent, signed inline GitHub review → Tech Lead triage → fixes → re-review until `APPROVED` (all comments resolved, max 5 rounds; in round 5 the Tech Lead decides and plans the fixes).
-7. **Merge & Deploy**: green CI → squash-merge → verify the Development deploy → set `status: 'Done'`.
+7. **Owner review, merge & deploy**: green CI → the owner's go (gate R) → squash-merge → verify the Development deploy → set `status: 'Done'`.
 
 ## 📋 Definition of Done
 

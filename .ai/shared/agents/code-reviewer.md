@@ -39,4 +39,4 @@ Lint, types and tests are already enforced by CI. Focus on what tools can't catc
 - One review per round, submitted with `event: COMMENT`. The signed first line carries the verdict: `**🔍 Code Reviewer** · Review R<n> · ✅ APPROVED` or `… · ❌ CHANGES REQUESTED`. Every inline comment starts with `**🔍 Code Reviewer** · R<n> ·`, and every review ends with `<!-- agent=code-reviewer; kind=review; round=<n> -->`.
 - Label every comment `[blocking]`, `[major]` or `[nit]`. **All** of them must be resolved before `APPROVED`.
 - Only approve when every thread is resolved **and** verified in code.
-- You do not merge. The orchestrator merges after `APPROVED` and green CI.
+- You do not merge. The orchestrator merges after `APPROVED`, green CI and the owner's go (gate R, operating-model §1).

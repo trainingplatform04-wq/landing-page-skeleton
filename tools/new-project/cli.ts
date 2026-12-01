@@ -69,7 +69,8 @@ async function preflight(): Promise<void> {
     sanityOrganizations: sanity.signedIn() ? await sanity.organizations() : [],
     googleProject: googleProject ?? null,
     google: googleProject ? await google.agencyStatus(googleProject) : null,
-    adcLogin: `gcloud auth application-default login --scopes=${google.ADC_SCOPES.join(',')}`,
+    // The agency's own OAuth client (new-project.md Step 0): gcloud's default one is blocked for these scopes.
+    adcLogin: `gcloud auth application-default login --client-id-file=<oauth-client.json> --scopes=${google.ADC_SCOPES.join(',')}`,
   }
   say(JSON.stringify(report, null, 2))
 }
@@ -319,7 +320,7 @@ const commands: Record<string, () => Promise<void> | void> = {
     if (!projectId) throw new Error('--google-project <id> is required')
     google.createAgencyProject(projectId)
     say(
-      `Then sign in once: gcloud auth application-default login --scopes=${google.ADC_SCOPES.join(',')}`,
+      `Then sign in once (new-project.md Step 0, Google sign-in): gcloud auth application-default login --client-id-file=<oauth-client.json> --scopes=${google.ADC_SCOPES.join(',')}`,
     )
     say(`and: gcloud auth application-default set-quota-project ${projectId}`)
   },

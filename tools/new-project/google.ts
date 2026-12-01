@@ -52,7 +52,7 @@ export class GoogleClient {
     this.token = run('gcloud', ['auth', 'application-default', 'print-access-token']).stdout.trim()
   }
 
-  async request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  async request<T>(method: string, url: string, body?: unknown, attempt = 0): Promise<T> {
     const response = await fetch(url, {
       method,
       headers: {
@@ -64,6 +64,11 @@ export class GoogleClient {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     const text = await response.text()
+    // GTM allows few queries per minute per user: a full container exceeds it, so wait and retry.
+    if (response.status === 429 && attempt < 6) {
+      await new Promise((resolve) => setTimeout(resolve, 15_000 * (attempt + 1)))
+      return this.request<T>(method, url, body, attempt + 1)
+    }
     if (!response.ok)
       throw new Error(`${method} ${url}: HTTP ${response.status} ${text.slice(0, 500)}`)
     return (text ? JSON.parse(text) : {}) as T
@@ -183,13 +188,15 @@ export async function ensureGtm(
       },
     ))
 
+  // A container made in the GTM interface goes live at once as an empty version: only a live
+  // version with tags is a finished setup.
   const live = await client
-    .request<{ containerVersionId?: string }>(
+    .request<{ containerVersionId?: string; tag?: unknown[] }>(
       'GET',
       `${TAG_MANAGER}/${container.path}/versions:live`,
     )
-    .catch(() => ({ containerVersionId: undefined }))
-  if (live.containerVersionId) {
+    .catch(() => ({ containerVersionId: undefined, tag: undefined }))
+  if (live.containerVersionId && live.tag?.length) {
     step('GTM container', 'skipped', `${container.publicId} already published`)
     return container.publicId
   }
@@ -230,15 +237,24 @@ export async function ensureGtm(
       .catch(() => undefined)
   }
 
-  const { containerVersion } = await client.request<{ containerVersion?: { path: string } }>(
-    'POST',
-    `${TAG_MANAGER}/${workspacePath}:create_version`,
-    {
-      name: 'Initial setup',
-      notes: 'Created by /new-project from docs/analytics/gtm-container.json',
-    },
+  // GTM may add a "Google Analytics G-…" destination tag (`dest_ga`) next to the Google tag; the
+  // workspace then fails to compile, so it goes before the version is made.
+  const { tag: tags = [] } = await client.request<{ tag?: { path: string; type: string }[] }>(
+    'GET',
+    `${TAG_MANAGER}/${workspacePath}/tags`,
   )
-  if (!containerVersion) throw new Error('GTM did not create a container version')
+  for (const tag of tags.filter(({ type }) => type === 'dest_ga'))
+    await client.request('DELETE', `${TAG_MANAGER}/${tag.path}`)
+
+  const { containerVersion, compilerError } = await client.request<{
+    containerVersion?: { path?: string }
+    compilerError?: boolean
+  }>('POST', `${TAG_MANAGER}/${workspacePath}:create_version`, {
+    name: 'Initial setup',
+    notes: 'Created by /new-project from docs/analytics/gtm-container.json',
+  })
+  if (compilerError || !containerVersion?.path)
+    throw new Error(`GTM could not compile workspace ${workspacePath}: open it in Tag Manager`)
   await client.request('POST', `${TAG_MANAGER}/${containerVersion.path}:publish`)
   step('GTM container', 'done', `${container.publicId}, published (Initial setup)`)
   return container.publicId

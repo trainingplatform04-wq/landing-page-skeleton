@@ -36,6 +36,15 @@ and **client validation** work together, from the first page to the tenth change
 
 ## 1. Principles
 
+0. **Lovable is the only source of truth for a client's design.** A client's pages are the screens
+   of its Lovable project, and each is built **identical** to its screen: the same sections in the
+   same order, the same texts, pictures, header and footer, at 375, 768 and 1440. Nothing from the
+   skeleton's example pages or blocks is kept beside it, and nothing is "adapted" from them: the
+   skeleton brings the architecture, conventions, tools and pipeline, never the content or the
+   look. What the prototype hard-codes (texts, lists, contact details) becomes Sanity content and
+   the development seed, so the page equals the screen while every word stays editable. Only the
+   law and the languages add to a screen (legal pages, consent window, language switcher), in its
+   design. How `/new-project` applies it: its workflow in the skeleton, section "Lovable first".
 1. **Design is a track of its own, not a step of the feature pipeline.** Designing needs human
    iterations (ideas, client comments, second thoughts). The feature pipeline is autonomous. The
    design track runs **ahead** and hands the pipeline only **validated, frozen** design.

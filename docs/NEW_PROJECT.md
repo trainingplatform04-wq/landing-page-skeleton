@@ -25,18 +25,23 @@ The run ends with the first Development deploy (CI, both apps, smoke test, demo 
 
 ## 2. What you do
 
-| When                      | You                                                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; the agent creates the agency's Google Cloud project                                                  |
-| Every run: questions      | Pick the answers: client, languages, country, time zone, currency, examples, business details, Lovable project and approved screens, analytics, editors |
-| Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                            |
-| Every run: accounts       | Create the client's Sanity organization and, with analytics, its GTM and GA4 accounts (the agent guides you; no API creates them)                       |
-| Every run: EmailJS        | Set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                                 |
-| Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                        |
+| When                      | You                                                                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; the agent creates the agency's Google Cloud project                                                                             |
+| Every run: questions      | Pick the answers: client, languages, country, time zone, currency, Lovable project and approved screens (without one: the examples to keep), business details, analytics, editors  |
+| Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                                                       |
+| Every run: accounts       | Create the client's Sanity organization (on a free Sanity account: use the existing one) and, with analytics, its GTM and GA4 accounts (the agent guides you; no API creates them) |
+| Every run: EmailJS        | Only when the site has a contact form: set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                     |
+| Every page                | Review each page's PR (one per Lovable screen) and give the go: nothing merges without you                                                                                         |
+| Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                                                   |
 
-## 3. The brand comes from Lovable
+## 3. The site comes from Lovable
 
-With a Lovable project, its theme (colours, radius, fonts) becomes our tokens once, at creation; from then on the code holds them and the design track works as usual (`docs/design/DESIGN_WORKFLOW.md`). The screens you mark approved arrive as changesets and tasks, ready for `/feature`; the others stay a `/design` backlog. Without a project, the skeleton's theme stays until the first `/design`.
+With a Lovable project, **Lovable is the only source of truth**: its screens are the site's pages, each built identical to its screen (sections, texts, pictures, header, footer), and the skeleton's example pages are removed, never offered. The skeleton gives the architecture, conventions, tools and pipeline. Every text of a screen becomes editable in Sanity, in every language; only the legal pages, the consent window and the language switcher are added, in the Lovable design. The theme (colours, radius, fonts) becomes our tokens once, at creation; from then on the code holds them and the design track works as usual (`docs/design/DESIGN_WORKFLOW.md`). The approved screens are built right after the first deploy, one PR each for your review; the others stay a `/design` backlog. Without a project, you pick the skeleton examples to keep and the skeleton's theme stays until the first `/design`.
+
+### First run: the Google sign-in
+
+Google blocks its default sign-in for the analytics permissions, so the agency signs in once with its own OAuth client: the agent guides you through creating it in the Google Cloud console (consent screen in testing, you as test user, a Desktop client), then gives you one line to paste. On "Google hasn't verified this app", choose **Advanced → Go to landing-agency**: the app is yours. Every client reuses this sign-in.
 
 ## 4. After creation
 

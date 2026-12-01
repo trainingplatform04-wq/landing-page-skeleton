@@ -28,7 +28,11 @@ export default defineConfig({
           name: 'nuxt',
           environment: 'nuxt',
           include: ['components/**/*.spec.ts', 'composables/**/*.spec.ts'],
+          setupFiles: ['tests/helpers/noCms.ts'],
           hookTimeout: 60_000,
+          // The first mount of a file renders the app's layout around it and compiles it on
+          // demand (Nuxt UI, header, footer, consent window): seconds, once per file.
+          testTimeout: 30_000,
         },
       }),
     ],
