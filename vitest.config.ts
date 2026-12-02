@@ -18,6 +18,7 @@ export default defineConfig({
             'studio/schemas/**/*.spec.ts',
             'tests/orchestration/**/*.spec.ts',
             'tests/tooling/**/*.spec.ts',
+            'tools/**/*.spec.ts',
           ],
         },
       },
@@ -27,7 +28,11 @@ export default defineConfig({
           name: 'nuxt',
           environment: 'nuxt',
           include: ['components/**/*.spec.ts', 'composables/**/*.spec.ts'],
+          setupFiles: ['tests/helpers/noCms.ts'],
           hookTimeout: 60_000,
+          // The first mount of a file renders the app's layout around it and compiles it on
+          // demand (Nuxt UI, header, footer, consent window): seconds, once per file.
+          testTimeout: 30_000,
         },
       }),
     ],
@@ -39,6 +44,8 @@ export default defineConfig({
         'utils/**',
         'studio/utils/**',
         'studio/seed/seed.plan.ts',
+        // The pure parts of /new-project; the rest calls the services (tested by a real run).
+        'tools/new-project/{answers,env,gtm,plan,transform}.ts',
       ],
       exclude: ['**/*.spec.ts'],
       thresholds: {

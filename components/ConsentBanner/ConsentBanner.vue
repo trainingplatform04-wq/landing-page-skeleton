@@ -18,7 +18,8 @@ const description = computed(() =>
 )
 const localePath = useLocalePath()
 
-// Server HTML, so it paints with the page instead of becoming a late "largest element". Shown
+// Server HTML, so it paints with the page instead of becoming a late "largest element". In the
+// system font: a web font arriving later would re-wrap the centred window and shift it. Shown
 // until the visitor has chosen for the current revision; plugins/consent.client.ts removes it.
 const stored = useCookie<{ revision?: number } | null>(CONSENT_COOKIE, { readonly: true })
 const answered = computed(() => stored.value?.revision === CONSENT_REVISION)
@@ -42,7 +43,7 @@ useHead(() =>
       aria-modal="true"
       aria-labelledby="consent-title"
       aria-describedby="consent-description"
-      class="bg-default ring-default w-full max-w-md rounded-lg p-6 shadow-xl ring"
+      class="bg-default ring-default w-full max-w-md rounded-lg p-6 [font-family:system-ui,sans-serif] shadow-xl ring"
     >
       <h2 id="consent-title" class="text-highlighted text-lg font-bold">
         {{ t('consent.title') }}

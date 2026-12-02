@@ -38,7 +38,7 @@ Barlow Condensed headings, Manrope text),
 
 ## 🤖 AI Execution Workflow (Claude / Antigravity)
 
-_AI agents run `.ai/shared/workflows/feature-orchestration.md` from Step 2, under `.ai/shared/workflows/operating-model.md`. They stop only at Gate G1 (plan) and Gate G2 (production):_
+_AI agents run `.ai/shared/workflows/feature-orchestration.md` from Step 2, under `.ai/shared/workflows/operating-model.md`. They stop only at Gate G1 (plan), the owner review of the PR (R) and Gate G2 (production):_
 
 1. **Plan → 🚦 Gate G1**: the Tech Lead plan, approved by a human before any code.
 2. **Branch**: `feat/design-system-fitflow` from `develop`.

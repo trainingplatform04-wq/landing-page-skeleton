@@ -23,7 +23,15 @@ export async function useCmsQuery<Result, Config extends QueryConfig>(
   // The key names the answer in the page payload: one per query and parameters.
   const key = [name, locale.value, ...Object.values(params ?? {})].join(':')
 
-  const { data, error } = await useAsyncData(key, () => run(query, { parameters }))
+  // A component hydrated later (the header, on idle) reuses the server's answer instead of asking
+  // the CMS again from the browser: a first visit reaches only our own domain.
+  const { data, error } = await useAsyncData(key, () => run(query, { parameters }), {
+    // By key, not by value: `null` is an answer too (a language without the document).
+    getCachedData: (cachedKey, nuxtApp) =>
+      cachedKey in nuxtApp.payload.data
+        ? nuxtApp.payload.data[cachedKey]
+        : nuxtApp.static.data[cachedKey],
+  })
   if (error.value && !optional) throw createError({ status: 503, fatal: true })
   // Nuxt types `data` through its `pick` option, which TypeScript can't follow for a generic result.
   return (data.value ?? null) as Result | null

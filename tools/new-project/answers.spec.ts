@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+
+import { parseAnswers, projectNames, SLUG_MAX_LENGTH, toSlug } from './answers'
+
+const VALID = {
+  client: 'Acme Studio',
+  slug: 'acme-studio',
+  siteName: 'Acme',
+  country: 'FR',
+  timeZone: 'Europe/Paris',
+  currency: 'EUR',
+  locales: [
+    { code: 'fr', language: 'fr-FR', name: 'Français' },
+    { code: 'en', language: 'en-US', name: 'English' },
+  ],
+  analytics: false,
+  editors: ['editor@example.com'],
+  githubOwner: 'owner',
+  skeletonRepository: 'owner/landing-page-skeleton',
+  sanityOrganization: 'org123',
+  google: { projectId: 'landing-agency' },
+}
+
+const parse = (changes: object) => () => parseAnswers(JSON.stringify({ ...VALID, ...changes }))
+
+describe('toSlug', () => {
+  it.each([
+    ['Acme Studio', 'acme-studio'],
+    ['Café Zürich & Co.', 'cafe-zurich-co'],
+    ['  --Yoga__Flow 2026--  ', 'yoga-flow-2026'],
+  ])('%s → %s', (name, slug) => {
+    expect(toSlug(name)).toBe(slug)
+  })
+
+  it(`cuts at ${SLUG_MAX_LENGTH} characters without a trailing dash`, () => {
+    const slug = toSlug(`${'a'.repeat(SLUG_MAX_LENGTH - 1)} bcd`)
+    expect(slug.length).toBeLessThanOrEqual(SLUG_MAX_LENGTH)
+    expect(slug.endsWith('-')).toBe(false)
+  })
+})
+
+describe('parseAnswers', () => {
+  it('accepts valid answers', () => {
+    expect(parse({})().slug).toBe('acme-studio')
+  })
+
+  it.each([
+    ['an unknown time zone', { timeZone: 'Mars/Olympus' }],
+    ['an unknown currency', { currency: 'XYZ1' }],
+    ['a non-canonical language tag', { locales: [{ code: 'fr', language: 'fr_fr', name: 'F' }] }],
+    ['no locale', { locales: [] }],
+    ['a duplicate locale', { locales: [VALID.locales[0], VALID.locales[0]] }],
+    ['a slug with spaces', { slug: 'acme studio' }],
+    ['a lowercase country', { country: 'fr' }],
+    ['an invalid editor email', { editors: ['nope'] }],
+    ['analytics without accounts', { analytics: true }],
+  ])('refuses %s', (_, changes) => {
+    expect(parse(changes)).toThrow(/Invalid answers/)
+  })
+
+  it('accepts analytics with both accounts', () => {
+    expect(
+      parse({ analytics: true, google: { projectId: 'p', gtmAccountId: '1', ga4AccountId: '2' } })()
+        .analytics,
+    ).toBe(true)
+  })
+})
+
+describe('projectNames', () => {
+  it('derives every name from the slug', () => {
+    expect(projectNames(parse({})())).toEqual({
+      folder: 'acme-studio',
+      repository: 'owner/acme-studio',
+      webapp: 'acme-studio-webapp',
+      studio: 'acme-studio-studio',
+      urls: {
+        productionWebapp: 'https://acme-studio-webapp.vercel.app',
+        productionStudio: 'https://acme-studio-studio.vercel.app',
+        developmentWebapp: 'https://acme-studio-webapp-develop.vercel.app',
+        developmentStudio: 'https://acme-studio-studio-develop.vercel.app',
+      },
+    })
+  })
+
+  it('keeps feature addresses inside a DNS label', () => {
+    const { webapp } = projectNames(parse({ slug: 'a'.repeat(SLUG_MAX_LENGTH) })())
+    expect(`${webapp}-pr-99999`.length).toBeLessThanOrEqual(63)
+  })
+})

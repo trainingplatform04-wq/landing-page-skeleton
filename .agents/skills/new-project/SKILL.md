@@ -1,8 +1,9 @@
 ---
 name: new-project
 description: >-
-  Turns a repository created from the skeleton template into a client project:
-  one question round, plan gate G1, removals of unneeded examples, brand, one PR.
+  Creates a client project from the skeleton: one question round, plan gate G1, the
+  folder next to the skeleton with its `skeleton` branch, GitHub, Sanity, Vercel,
+  Google, the EmailJS step and a verified Development site.
 ---
 
 # New Project Skill
@@ -10,4 +11,4 @@ description: >-
 To execute this skill, you MUST read the shared workflow located at:
 `.ai/shared/workflows/new-project.md`
 
-Read `.ai/shared/workflows/operating-model.md` first. Follow the shared file exactly, using your native `invoke_subagent` tool. Code-review rounds always run in a separate subagent (`code-reviewer`).
+Read `.ai/shared/workflows/operating-model.md` first. Follow the shared file exactly, using your native `invoke_subagent` tool where a persona needs its own context.

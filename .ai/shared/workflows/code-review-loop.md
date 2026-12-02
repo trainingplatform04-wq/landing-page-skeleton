@@ -116,14 +116,14 @@ After the reviewer's round 5, the Tech Lead decides alone, in one signed comment
 
 CI runs on every push. If a check fails, the **DevOps Engineer** reads `gh run view <id> --log-failed`. Platform failures (install, lockfile, env vars, runners) are fixed by DevOps. Code failures (lint, types, tests) go to the Tech Lead with the failing step and log excerpt. Fixes follow the same commit, push and reply flow. Never re-run a job hoping for green.
 
-### 5. Merge (after `APPROVED` from every reviewer of the PR, or the Tech Lead's `✅ MERGE` in round 5, and green CI)
+### 5. Merge (after `APPROVED` from every reviewer of the PR, or the Tech Lead's `✅ MERGE` in round 5, green CI, and the owner's go)
 
 ```bash
 gh pr checks $PR --watch --fail-fast          # CI must be fully green
 gh pr merge $PR --squash --delete-branch      # feature PRs → develop
 ```
 
-Merge as soon as both gates are met. **Never hold a merge for a human-only prerequisite that only a post-deploy check depends on** (dashboard, secret): merge, let that check fail loudly, and post a signed blocker comment (operating-model §2). If a blocker stops a **PR check** from running, the code is unverified: report it the same way and wait for that check (exception E2).
+Report the review-ready PR to the owner and stop: merge only after the owner's explicit go (gate R, operating-model §1). **Never hold a merge for a human-only prerequisite that only a post-deploy check depends on** (dashboard, secret): merge, let that check fail loudly, and post a signed blocker comment (operating-model §2). If a blocker stops a **PR check** from running, the code is unverified: report it the same way and wait for that check (exception E2).
 
 | PR                                                                         | Merge method                                                                     |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |

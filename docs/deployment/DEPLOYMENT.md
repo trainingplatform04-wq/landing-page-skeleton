@@ -11,6 +11,13 @@ Sanity or GitHub Actions experience. Every click is written down. Follow the par
 
 **Time needed:** about 1 h 30 the first time.
 
+**Automated:**
+
+- `/new-project` (run in the skeleton) does Parts 2 to 6 and Part 8 for a new client project, with
+  these names and values; this guide stays the reference and the manual path.
+- It leaves an optional key out when its value is empty: Vercel refuses an empty value, and an
+  absent key reads as empty.
+
 ---
 
 ## Table of contents
@@ -476,6 +483,9 @@ Same page → **Variables** tab → **New repository variable**, once per row:
 | `PRODUCTION_STUDIO_URL`    | N6    |
 | `DEVELOPMENT_WEBAPP_URL`   | N7    |
 | `DEVELOPMENT_STUDIO_URL`   | N8    |
+
+A client project made by `/new-project` has an eighth, `SKELETON_REPOSITORY` (`owner/name` of the
+skeleton), read by `.github/workflows/skeleton-guard.yml` and `pnpm skeleton-sync`.
 
 Rules:
 
