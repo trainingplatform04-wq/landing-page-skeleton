@@ -9,7 +9,7 @@ description: >-
 
 # New Project
 
-Obey `.ai/shared/workflows/operating-model.md`. The decisions this workflow implements are in `docs/tasks/new-project-bootstrap.md` (D1–D35); the human view is `docs/NEW_PROJECT.md`. Run it **from the skeleton**, on `develop`, with a clean tree. The mechanical half is `pnpm new-project <command>` (`tools/new-project/cli.ts`); every command can run again and skips what is done.
+Obey `.ai/shared/workflows/operating-model.md`. The decisions this workflow implements are in `docs/tasks/new-project-bootstrap.md` (D1–D36); the human view is `docs/NEW_PROJECT.md`. Run it **from the skeleton**, on `develop`, with a clean tree. The mechanical half is `pnpm new-project <command>` (`tools/new-project/cli.ts`); every command can run again and skips what is done.
 
 Values never appear in chat, files or commits (operating-model §6): the commands hand tokens from one service to the other and write only `.env` files.
 
@@ -17,15 +17,17 @@ Values never appear in chat, files or commits (operating-model §6): the command
 
 Run `pnpm new-project preflight` (add `--google-project <id>` once the agency project exists; without it, find the project with `gcloud projects list --filter=labels.purpose=landing-agency`). For every missing item, give the owner the exact action and wait for "done", then run preflight again:
 
-| Missing                       | The owner does                                                                                                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `github` not the repo owner   | `! gh auth login` with the account that owns client repositories (D2)                                                                                                              |
-| `vercel: false`               | `! vercel login`                                                                                                                                                                   |
-| `sanity: false`               | `! cd studio && pnpm exec sanity login`                                                                                                                                            |
-| `google: null` / no project   | Agree an id with the owner (globally unique, e.g. `landing-agency-<4 digits>`), then run `pnpm new-project agency --google-project <id>` (creates it, enables the APIs, labels it) |
-| `credentials: false`          | See **Google sign-in** below                                                                                                                                                       |
-| `apis` not empty              | `pnpm new-project agency --google-project <id>` again                                                                                                                              |
-| Lovable MCP not authenticated | `/mcp` → `lovable` → authenticate (docs/design/DESIGN_WORKFLOW.md §6.1)                                                                                                            |
+| Missing                                                    | The owner does                                                                                                                                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts.github: null`                                    | `! gh auth login` with the account that owns client repositories (D2)                                                                                                              |
+| `accounts.vercel: null`                                    | `! vercel login`                                                                                                                                                                   |
+| `accounts.sanity: null`                                    | `! cd studio && pnpm exec sanity login`                                                                                                                                            |
+| `accounts.google.gcloud: null`                             | `! gcloud auth login`                                                                                                                                                              |
+| `google: null` / no project                                | Agree an id with the owner (globally unique, e.g. `landing-agency-<4 digits>`), then run `pnpm new-project agency --google-project <id>` (creates it, enables the APIs, labels it) |
+| `credentials: false`                                       | See **Google sign-in** below                                                                                                                                                       |
+| `apis` not empty                                           | `pnpm new-project agency --google-project <id>` again                                                                                                                              |
+| Lovable MCP not authenticated                              | `/mcp` → `lovable` → authenticate (docs/design/DESIGN_WORKFLOW.md §6.1)                                                                                                            |
+| `accounts.google.analytics: null` with `credentials: true` | The Google sign-in predates the email permission (D36): the owner pastes the sign-in line of **Google sign-in** step 3 once more                                                   |
 
 **Google sign-in (once).** Google blocks the analytics scopes for gcloud's own sign-in client
 ("This app is blocked"), so the agency signs in with its own OAuth client:
@@ -35,6 +37,24 @@ Run `pnpm new-project preflight` (add `--google-project <id>` once the agency pr
 3. The owner pastes one line: `! bash "$APPDATA/gcloud/adc-login.sh"` (macOS, Linux: `! bash ~/.config/gcloud/adc-login.sh`). Google shows "Google hasn't verified this app": **Advanced → Go to landing-agency (unsafe)** → allow every box. The app is the owner's own; it stays in testing, free.
 
 This is the agency's one sign-in: every client reuses it. Each client still gets its own GA4 and GTM accounts (Step 2b).
+
+### Which accounts (every run, D36)
+
+Nothing is asked or created before the owner has confirmed the account of every service. Show the signed-in accounts of the report (`accounts`) and, for Lovable, the account and workspace of the `lovable` MCP (`get_me`, `list_workspaces`). Then ask with the option dialog, **one question per service** (GitHub, Vercel, Sanity, Google `gcloud`, Lovable, and Google analytics only when the project has analytics; batches of up to four), each naming the account, e.g. "Sanity is signed in as <name> (<email>). Create this client's Sanity project with this account?":
+
+- **Use this account (Recommended)**.
+- **Switch account**: give the one line, then run `preflight` again and ask again for that service.
+
+| Switch           | The owner pastes                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| GitHub           | `! gh auth login` (then `! gh auth switch` if both accounts stay signed in)           |
+| Vercel           | `! vercel logout` then `! vercel login`                                               |
+| Sanity           | `! cd studio && pnpm exec sanity logout` then `! cd studio && pnpm exec sanity login` |
+| gcloud           | `! gcloud auth login`, choosing the account                                           |
+| Google analytics | the sign-in line of **Google sign-in** step 3, choosing the account                   |
+| Lovable          | `/mcp` → `lovable` → clear authentication → authenticate with the account             |
+
+An unanswered question means no: the run stops there. The confirmed accounts go into the answers file (`accounts`, Step 1; `google.analytics` is `null` without analytics; Lovable is checked by the agent with `get_me` before every Lovable read). `provision`, `emailjs`, `deploy` and `cleanup` compare them with the signed-in accounts first and stop, before any call, when one differs (`tools/new-project/accounts.ts`): then switch back or confirm again. The agency setup (`agency`) runs only after this confirmation.
 
 ## Step 1: Questions (one round, options to pick)
 
@@ -58,11 +78,11 @@ With a Lovable project, read the whole prototype with the free tools (`list_file
 - **Theme.** The values the page actually renders: the `:root` variables of `src/styles.css` (the `.dark` block only when the page sets `class="dark"`; shadcn's default `.dark` block is otherwise unused), the fonts of `__root.tsx`, and the custom utilities (`@utility`, keyframes).
 - **Features.** A form in a screen keeps the contact form (EmailJS, Step 5); no form: no contact form and no EmailJS step. The same for embeds (videos), maps and newsletters: only what a screen has. A single colour scheme in the prototype means no colour-mode switch **and no colour-mode module**: `ui: { colorMode: false }` and the scheme's class on `<html>` (`app.head.htmlAttrs`), with `plugins/colorMode.client.ts`, the `color-mode` cookie entry and its consent texts removed. The module alone writes its cookie on every first visit, before consent. A consent E2E checks the browser's real cookies against `constants/cookies.constants.ts`. The consent window keeps the system font (`ConsentBanner`): a web font arriving after it re-wraps the centred window, a layout shift PageSpeed fails on mobile.
 
-Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in the OS temp folder, never in a repository. `skeletonRepository` is this repository's `owner/name`. The account ids (`sanityOrganization`, `google.gtmAccountId`, `google.ga4AccountId`) are added in Step 2b, before the first command reads the file.
+Write the answers as JSON (schema: `tools/new-project/answers.ts`) to a file in the OS temp folder, never in a repository. `skeletonRepository` is this repository's `owner/name`. The accounts confirmed in Step 0 go into `accounts` (schema: `AccountsSchema`). The account ids (`sanityOrganization`, `google.gtmAccountId`, `google.ga4AccountId`) are added in Step 2b, before the first command reads the file.
 
 ## Step 2: Plan → 🚦 Gate G1
 
-Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the privacy text with or without its statistics section, the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the pages (with Lovable: its screens, one task each, and the legal additions; without: the kept examples), the content model drafted from each screen's data, and the list of what will be created: the client accounts the owner creates (Sanity organization; GTM and GA4 accounts if analytics), then the GitHub repository (private, under `githubOwner`), Sanity project, two Vercel projects (the owner's personal account), PageSpeed key, GA4 property and GTM container if analytics. **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
+Show, as the Tech Lead: the names and addresses (`projectNames`), the languages with the **drafted** translated URL paths (D9), the legal pages for the country, time zone and currency, the examples removed, how the demo copy is adapted (D14), the privacy text with or without its statistics section, the Lovable theme mapping (colours, radius, fonts; any value that can't be mapped is listed, never guessed, D30) and the pages (with Lovable: its screens, one task each, and the legal additions; without: the kept examples), the content model drafted from each screen's data, the **accounts confirmed in Step 0** (one line per service, with the account each uses), and the list of what will be created: the client accounts the owner creates (Sanity organization; GTM and GA4 accounts if analytics), then the GitHub repository (private, under `githubOwner`), Sanity project, two Vercel projects (the owner's personal account), PageSpeed key, GA4 property and GTM container if analytics. **Stop until the owner approves.** Nothing outside the machine exists before this approval (D20).
 
 ## Step 2b: The client's accounts (owner, every run, D15)
 
@@ -103,7 +123,7 @@ Steps marked ✋ in its output are the owner's (the API offers no setting): with
 
 Only when the site has a contact form (with Lovable: a screen has one). Otherwise skip this step.
 
-Guide the owner through `docs/contact/EMAILJS.md` on the **client's own** EmailJS account. The owner writes the three `NUXT_PUBLIC_EMAILJS_*` values into `../<slug>/.env` (never in the chat), then run `pnpm new-project emailjs --answers <file>`. If the owner defers it, the contact page shows an email link and the hand-back lists it.
+EmailJS has no command line, so its account is confirmed here (D36): ask with the option dialog "Are you signed in to EmailJS with the client's own account (the client's Gmail)?", options **Yes (Recommended)** and **No, switch first** (<https://dashboard.emailjs.com> → profile menu → **Sign out**, then sign in with the client's Gmail). Then guide the owner through `docs/contact/EMAILJS.md` on the **client's own** EmailJS account. The owner writes the three `NUXT_PUBLIC_EMAILJS_*` values into `../<slug>/.env` (never in the chat), then run `pnpm new-project emailjs --answers <file>`. If the owner defers it, the contact page shows an email link and the hand-back lists it.
 
 ## Step 6: Development (D26)
 

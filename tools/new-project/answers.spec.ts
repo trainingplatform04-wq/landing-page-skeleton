@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { parseAnswers, projectNames, SLUG_MAX_LENGTH, toSlug } from './answers'
 
 const VALID = {
+  accounts: {
+    github: 'owner',
+    vercel: 'owner-1234',
+    sanity: 'owner@example.com',
+    google: { gcloud: 'owner@example.com', analytics: 'owner@example.com' },
+  },
   client: 'Acme Studio',
   slug: 'acme-studio',
   siteName: 'Acme',
@@ -54,8 +60,26 @@ describe('parseAnswers', () => {
     ['a lowercase country', { country: 'fr' }],
     ['an invalid editor email', { editors: ['nope'] }],
     ['analytics without accounts', { analytics: true }],
+    ['no confirmed accounts (Step 0 not done)', { accounts: undefined }],
+    [
+      'a confirmed Sanity account that is not an email',
+      { accounts: { ...VALID.accounts, sanity: 'owner' } },
+    ],
+    [
+      'analytics without the confirmed analytics sign-in',
+      {
+        analytics: true,
+        google: { projectId: 'p', gtmAccountId: '1', ga4AccountId: '2' },
+        accounts: { ...VALID.accounts, google: { gcloud: 'owner@example.com', analytics: null } },
+      },
+    ],
   ])('refuses %s', (_, changes) => {
     expect(parse(changes)).toThrow(/Invalid answers/)
+  })
+
+  it('accepts no analytics sign-in for a project without analytics', () => {
+    const accounts = { ...VALID.accounts, google: { gcloud: 'owner@example.com', analytics: null } }
+    expect(parse({ accounts })().accounts.google.analytics).toBeNull()
   })
 
   it('accepts analytics with both accounts', () => {

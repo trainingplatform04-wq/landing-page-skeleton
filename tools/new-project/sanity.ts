@@ -39,6 +39,23 @@ export function signedIn(): boolean {
   return cliToken() !== undefined
 }
 
+/** The account the CLI is signed in with (the owner confirms it in Step 0), or undefined. */
+export async function signedInUser(): Promise<{ name: string; email: string } | undefined> {
+  const token = cliToken()
+  if (!token) return undefined
+  try {
+    const response = await fetch(`${MANAGEMENT_API}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) return undefined
+    const { name, email } = (await response.json()) as { name?: string; email?: string }
+    return email ? { name: name ?? '', email } : undefined
+  } catch {
+    // Offline: the report shows null and the guard stops, rather than losing the whole report.
+    return undefined
+  }
+}
+
 export async function organizations(): Promise<
   { id: string; name: string; slug: string | null }[]
 > {

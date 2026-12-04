@@ -51,8 +51,30 @@ const LocaleSchema = z.object({
   name: z.string().min(1),
 })
 
+/**
+ * The accounts the owner confirmed in Step 0 (D36): the commands that create, deploy or delete
+ * stop when a service is signed in with another one (`accounts.ts`).
+ */
+export const AccountsSchema = z.object({
+  /** `gh` login. */
+  github: z.string().min(1),
+  /** `vercel whoami` user name. */
+  vercel: z.string().min(1),
+  /** The email of the Sanity CLI's login. */
+  sanity: z.string().email(),
+  google: z.object({
+    /** `gcloud`'s own account: the agency project and the PageSpeed key. */
+    gcloud: z.string().email(),
+    /** The analytics sign-in (Application Default Credentials): GA4 and GTM; null without analytics. */
+    analytics: z.string().email().nullable(),
+  }),
+})
+
+export type ConfirmedAccounts = z.infer<typeof AccountsSchema>
+
 export const AnswersSchema = z
   .object({
+    accounts: AccountsSchema,
     client: z.string().min(1),
     slug: z.string().max(SLUG_MAX_LENGTH).regex(SLUG),
     siteName: z.string().min(1),
@@ -89,6 +111,13 @@ export const AnswersSchema = z
         code: 'custom',
         path: ['google'],
         message: 'analytics needs gtmAccountId and ga4AccountId',
+      })
+    }
+    if (answers.analytics && !answers.accounts.google.analytics) {
+      context.addIssue({
+        code: 'custom',
+        path: ['accounts', 'google', 'analytics'],
+        message: 'analytics needs the confirmed analytics sign-in',
       })
     }
   })

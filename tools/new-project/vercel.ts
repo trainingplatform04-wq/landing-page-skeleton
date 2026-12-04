@@ -102,9 +102,10 @@ export function deleteDeployToken(name: string): void {
 }
 
 /** `vercel whoami` answers the user name when signed in (and "Logged out." otherwise). */
-export function signedIn(): boolean {
+export function signedInUser(): string | undefined {
   const result = run('vercel', ['whoami'], { allowFailure: true })
-  return result.ok && !/logged out/i.test(`${result.stdout}${result.stderr}`)
+  if (!result.ok || /logged out/i.test(`${result.stdout}${result.stderr}`)) return undefined
+  return result.stdout.trim().split(/\r?\n/).pop()?.trim() || undefined
 }
 
 export function deleteProject(name: string): void {
