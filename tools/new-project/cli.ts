@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { assertConfirmedAccounts, signedInAccounts } from './accounts.ts'
 import type { Answers } from './answers.ts'
 import { parseAnswers, projectNames } from './answers.ts'
 import { readEnvFile, writeEnvValues } from './env.ts'
@@ -63,9 +64,8 @@ function trailers(): string[] {
 async function preflight(): Promise<void> {
   const googleProject = option('google-project') ?? google.findAgencyProject()
   const report = {
-    github: github.authenticatedLogin() ?? null,
-    vercel: vercel.signedIn(),
-    sanity: sanity.signedIn(),
+    // Who each service is signed in as: the owner confirms or switches each one (Step 0, D36).
+    accounts: await signedInAccounts(),
     sanityOrganizations: sanity.signedIn() ? await sanity.organizations() : [],
     googleProject: googleProject ?? null,
     google: googleProject ? await google.agencyStatus(googleProject) : null,
@@ -313,6 +313,13 @@ async function cleanup(answers: Answers): Promise<void> {
   )
 }
 
+/** The commands that touch the services run only on the accounts confirmed in Step 0 (D36). */
+async function guarded(command: (answers: Answers) => Promise<void> | void): Promise<void> {
+  const answers = loadAnswers()
+  await assertConfirmedAccounts(answers)
+  await command(answers)
+}
+
 const commands: Record<string, () => Promise<void> | void> = {
   preflight,
   agency: () => {
@@ -329,10 +336,10 @@ const commands: Record<string, () => Promise<void> | void> = {
     scaffold(answers, targetOf(answers), option('skeleton-branch'))
   },
   commit: () => commitSetup(targetOf(loadAnswers()), trailers()),
-  provision: () => provision(loadAnswers()),
-  emailjs: () => emailjs(loadAnswers()),
-  deploy: () => deploy(loadAnswers()),
-  cleanup: () => cleanup(loadAnswers()),
+  provision: () => guarded(provision),
+  emailjs: () => guarded(emailjs),
+  deploy: () => guarded(deploy),
+  cleanup: () => guarded(cleanup),
 }
 
 const command = commands[process.argv[2] ?? '']

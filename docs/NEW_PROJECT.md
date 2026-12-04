@@ -25,15 +25,16 @@ The run ends with the first Development deploy (CI, both apps, smoke test, demo 
 
 ## 2. What you do
 
-| When                      | You                                                                                                                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; the agent creates the agency's Google Cloud project                                                                             |
-| Every run: questions      | Pick the answers: client, languages, country, time zone, currency, Lovable project and approved screens (without one: the examples to keep), business details, analytics, editors  |
-| Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                                                       |
-| Every run: accounts       | Create the client's Sanity organization (on a free Sanity account: use the existing one) and, with analytics, its GTM and GA4 accounts (the agent guides you; no API creates them) |
-| Every run: EmailJS        | Only when the site has a contact form: set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                     |
-| Every page                | Review each page's PR (one per Lovable screen) and give the go: nothing merges without you                                                                                         |
-| Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                                                   |
+| When                      | You                                                                                                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First run only            | Sign in once to GitHub, Vercel, Sanity and Google; the agent creates the agency's Google Cloud project                                                                                                                                             |
+| Every run: accounts check | Confirm, service by service, the account the run uses (GitHub, Vercel, Sanity, Google, Lovable), or switch it with the one line the agent gives; nothing is created on an account you didn't confirm, and the commands stop if one changes mid-run |
+| Every run: questions      | Pick the answers: client, languages, country, time zone, currency, Lovable project and approved screens (without one: the examples to keep), business details, analytics, editors                                                                  |
+| Every run: plan (gate G1) | Approve the plan: nothing exists outside your machine before                                                                                                                                                                                       |
+| Every run: accounts       | Create the client's Sanity organization (on a free Sanity account: use the existing one) and, with analytics, its GTM and GA4 accounts (the agent guides you; no API creates them)                                                                 |
+| Every run: EmailJS        | Only when the site has a contact form: confirm you are signed in to the client's own EmailJS account, set up the client's EmailJS (`docs/contact/EMAILJS.md`) and put the three values into the project's `.env`, or defer it                      |
+| Every page                | Review each page's PR (one per Lovable screen) and give the go: nothing merges without you                                                                                                                                                         |
+| Before going live         | Upgrade Vercel (Hobby forbids commercial use), the lawyer check (`docs/legal/go-live-checklist.md`), the first release (gate G2)                                                                                                                   |
 
 ## 3. The site comes from Lovable
 

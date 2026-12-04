@@ -37,7 +37,38 @@ export const ADC_SCOPES = [
   'https://www.googleapis.com/auth/tagmanager.edit.containerversions',
   'https://www.googleapis.com/auth/tagmanager.publish',
   'https://www.googleapis.com/auth/tagmanager.readonly',
+  // Only to show which account this sign-in is (preflight), for the owner to confirm.
+  'https://www.googleapis.com/auth/userinfo.email',
 ]
+
+/** The account `gcloud` itself runs as (the agency project, the PageSpeed key). */
+export function gcloudAccount(): string | undefined {
+  const result = run('gcloud', ['config', 'get-value', 'account'], { allowFailure: true })
+  const account = result.ok ? result.stdout.trim() : ''
+  return account.includes('@') ? account : undefined
+}
+
+/**
+ * The account behind the Application Default Credentials (GA4 and GTM). Undefined when signed
+ * out, or signed in before the email scope was added: the owner repeats the Google sign-in.
+ */
+export async function analyticsAccount(): Promise<string | undefined> {
+  const printed = run('gcloud', ['auth', 'application-default', 'print-access-token'], {
+    allowFailure: true,
+  })
+  if (!printed.ok) return undefined
+  try {
+    const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${printed.stdout.trim()}` },
+    })
+    if (!response.ok) return undefined
+    const { email } = (await response.json()) as { email?: string }
+    return email
+  } catch {
+    // Offline: the report shows null and the guard stops, rather than losing the whole report.
+    return undefined
+  }
+}
 
 const ANALYTICS_ADMIN = 'https://analyticsadmin.googleapis.com'
 const TAG_MANAGER = 'https://tagmanager.googleapis.com/tagmanager/v2'
