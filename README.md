@@ -60,7 +60,7 @@ pnpm dev                               # web http://localhost:3000 · Studio htt
 | [Consent & analytics](docs/analytics/DEVELOPER_GUIDE.md), [GTM setup](docs/analytics/GTM.md) | Adding a tool, cookie or event; GA4 setup            |
 | [EmailJS setup](docs/contact/EMAILJS.md)                                                     | The contact form's emails and templates              |
 | [Legal go-live checklist](docs/legal/go-live-checklist.md)                                   | Before the first production release                  |
-| [Design workflow](docs/design/DESIGN_WORKFLOW.md)                                            | Designing pages with Lovable                         |
+| [Design workflow](docs/design/DESIGN_WORKFLOW.md)                                            | Designing pages with Claude Design or Lovable        |
 | [Decisions](docs/adr/)                                                                       | Why the main choices were made                       |
 | [AI agents](CLAUDE.md)                                                                       | The agent team and the delivery workflow             |
 

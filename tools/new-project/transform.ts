@@ -1,7 +1,7 @@
 /**
  * The mechanical part of the `feat: setup` commit (task new-project-bootstrap §3): names, time zone,
  * currency, the locale list, and the skeleton-only files and sentences a client repository leaves
- * out (D4, D7). Translations, legal texts, removed examples and the Lovable theme need judgement:
+ * out (D4, D7). Translations, legal texts, removed examples and the design's theme need judgement:
  * the agent does them (`.ai/shared/workflows/new-project.md`). Pure text functions, unit-tested.
  */
 import type { Locale } from './answers.ts'
@@ -172,12 +172,28 @@ export function applyRewrite(text: string, rewrite: TextRewrite): string {
   return text.replace(rewrite.from, rewrite.to)
 }
 
-/** The registry of `docs/design/design-system.md` before a Lovable project is bound (D29). */
+/**
+ * The registry of `docs/design/design-system.md` before the client's design is bound (D29): no
+ * tool chosen, no canvas, no Lovable project (DESIGN_WORKFLOW §5.1).
+ */
 export function unboundDesignRegistry(registry: string): string {
   return replaceOnce(
     registry,
-    /## Lovable\n[\s\S]*?(?=\nChanging the project)/,
+    /## Design tool\n[\s\S]*?(?=\nChanging the tool)/,
     [
+      '## Design tool',
+      '',
+      '| Item | Value                                                                        |',
+      '| ---- | ---------------------------------------------------------------------------- |',
+      '| Tool | not chosen yet: `/new-project` or the first `/design` asks (Claude Design first) |',
+      '',
+      '## Claude Design',
+      '',
+      '| Item      | Value                                                    |',
+      '| --------- | -------------------------------------------------------- |',
+      '| Canvas    | none yet: `/new-project` binds one, or the first `/design` creates it |',
+      '| Style kit | none yet                                                 |',
+      '',
       '## Lovable',
       '',
       '| Item    | Value                                                                  |',
@@ -185,6 +201,6 @@ export function unboundDesignRegistry(registry: string): string {
       '| Project | none yet: `/new-project` imports one, or the first `/design` creates it |',
       '',
     ].join('\n'),
-    'design-system.md Lovable table',
+    'design-system.md Design tool, Claude Design and Lovable tables',
   )
 }

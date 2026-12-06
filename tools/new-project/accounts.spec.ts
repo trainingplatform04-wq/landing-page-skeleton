@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SignedInAccounts } from './accounts'
-import { accountMismatches } from './accounts'
-import type { ConfirmedAccounts } from './answers'
+import { accountMismatches, ownEmailsInvited } from './accounts'
+import type { Answers, ConfirmedAccounts } from './answers'
 
 const CONFIRMED: ConfirmedAccounts = {
   github: 'owner',
   vercel: 'owner-1234',
   sanity: 'owner@example.com',
   google: { gcloud: 'owner@example.com', analytics: 'owner@example.com' },
+  emails: ['owner@example.com'],
 }
 
 const SIGNED_IN: SignedInAccounts = {
@@ -16,6 +17,7 @@ const SIGNED_IN: SignedInAccounts = {
   vercel: 'owner-1234',
   sanity: { name: 'Owner', email: 'Owner@Example.com' },
   google: { gcloud: 'owner@example.com', analytics: 'owner@example.com' },
+  emails: ['owner@example.com', 'owner.vercel@example.com'],
 }
 
 describe('accountMismatches', () => {
@@ -47,5 +49,26 @@ describe('accountMismatches', () => {
   it('ignores a null analytics confirmation for a project without analytics', () => {
     const confirmed = { ...CONFIRMED, google: { gcloud: 'owner@example.com', analytics: null } }
     expect(accountMismatches(confirmed, SIGNED_IN, false)).toEqual([])
+  })
+})
+
+describe('ownEmailsInvited', () => {
+  const answers = (clientEmail: string, editors: string[] = []) =>
+    ({ accounts: CONFIRMED, clientEmail, editors }) as unknown as Answers
+
+  it('passes a client email that is none of the owner accounts', () => {
+    expect(
+      ownEmailsInvited(answers('client@example.com', ['editor@example.com']), SIGNED_IN),
+    ).toEqual([])
+  })
+
+  it('names a confirmed account given as the client email (case ignored)', () => {
+    expect(ownEmailsInvited(answers('OWNER@example.com'), SIGNED_IN)).toEqual(['OWNER@example.com'])
+  })
+
+  it('names an account signed in since the answers were written', () => {
+    expect(
+      ownEmailsInvited(answers('client@example.com', ['owner.vercel@example.com']), SIGNED_IN),
+    ).toEqual(['owner.vercel@example.com'])
   })
 })

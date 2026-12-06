@@ -5,10 +5,10 @@ brief: NNNN # docs/design/briefs/NNNN-page.md
 parent: null # previous changeset of this page, or null for its first version
 sections: [hero] # only the sections that are new or changed
 source:
-  tool: lovable
-  project: '' # Lovable project id (docs/design/design-system.md)
-  from: '' # previous approved commit of the page (empty for a first version)
-  to: '' # approved commit
+  tool: claude-design # claude-design or lovable (docs/design/design-system.md, Tool)
+  project: '' # the canvas's slug, or the Lovable project id (docs/design/design-system.md)
+  from: '' # previous approved version: canvas version id or commit (empty for a first version)
+  to: '' # approved version: canvas version id or commit
 status: approved # approved → implemented (set by the merge) → superseded (by a later change)
 ---
 
@@ -42,7 +42,8 @@ Every accepted difference from the design, with its reason.
 ## Files
 
 - `sections/<name>.md`: behaviour spec per section
-- `sections/<name>.diff`: the Lovable diff of that section between `from` and `to` (evidence for the designer and the reviewer; the frontend never reads it)
+- `source/`: Claude Design only, the approved files unchanged (`canvas.json`, the page artboard, the new or changed section artboards): the record the next approval is compared with (DESIGN_WORKFLOW §10.1); the frontend never reads it
+- `sections/<name>.diff`: the diff of that section between `from` and `to` (evidence for the designer and the reviewer; the frontend never reads it)
 - `verify.json`: what the design gate compares
 - `content/<name>.json`: the section's content, English from the prototype plus every other locale (seed)
 - `baseline/`: our screenshots for the design gate, local only (gitignored)

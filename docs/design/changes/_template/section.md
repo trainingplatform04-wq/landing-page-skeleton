@@ -18,7 +18,7 @@ Between widths:
 
 ## Components (Nuxt UI first)
 
-Lovable (React, shadcn) → Nuxt UI, per DESIGN_WORKFLOW §12.1. Typography per width (font, size, weight, case, line height), spacing (paddings, gaps, max widths), borders, radii, shadows: as values and our tokens.
+The prototype (Claude Design HTML, or Lovable React and shadcn) → Nuxt UI, per DESIGN_WORKFLOW §12.1. Typography per width (font, size, weight, case, line height), spacing (paddings, gaps, max widths), borders, radii, shadows: as values and our tokens.
 
 ## Tokens
 

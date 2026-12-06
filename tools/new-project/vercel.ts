@@ -101,6 +101,17 @@ export function deleteDeployToken(name: string): void {
   }
 }
 
+/** The signed-in user's email (`/v2/user`), never the client's (D24). */
+export function signedInEmail(): string | undefined {
+  const result = run('vercel', ['api', '/v2/user', '--raw'], { allowFailure: true })
+  if (!result.ok) return undefined
+  try {
+    return (JSON.parse(result.stdout) as { user?: { email?: string } }).user?.email || undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** `vercel whoami` answers the user name when signed in (and "Logged out." otherwise). */
 export function signedInUser(): string | undefined {
   const result = run('vercel', ['whoami'], { allowFailure: true })

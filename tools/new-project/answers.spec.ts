@@ -8,6 +8,7 @@ const VALID = {
     vercel: 'owner-1234',
     sanity: 'owner@example.com',
     google: { gcloud: 'owner@example.com', analytics: 'owner@example.com' },
+    emails: ['owner@example.com', 'owner.github@example.com'],
   },
   client: 'Acme Studio',
   slug: 'acme-studio',
@@ -20,6 +21,7 @@ const VALID = {
     { code: 'en', language: 'en-US', name: 'English' },
   ],
   analytics: false,
+  clientEmail: 'acme.studio@example.com',
   editors: ['editor@example.com'],
   githubOwner: 'owner',
   skeletonRepository: 'owner/landing-page-skeleton',
@@ -59,6 +61,14 @@ describe('parseAnswers', () => {
     ['a slug with spaces', { slug: 'acme studio' }],
     ['a lowercase country', { country: 'fr' }],
     ['an invalid editor email', { editors: ['nope'] }],
+    ['no client email', { clientEmail: undefined }],
+    ['the confirmed Sanity account as the client email', { clientEmail: 'Owner@Example.com' }],
+    ['another signed-in account as the client email', { clientEmail: 'owner.github@example.com' }],
+    ['an own account as an editor', { editors: ['owner.github@example.com'] }],
+    [
+      'no signed-in emails (preflight not copied)',
+      { accounts: { ...VALID.accounts, emails: undefined } },
+    ],
     ['analytics without accounts', { analytics: true }],
     ['no confirmed accounts (Step 0 not done)', { accounts: undefined }],
     [
@@ -75,6 +85,12 @@ describe('parseAnswers', () => {
     ],
   ])('refuses %s', (_, changes) => {
     expect(parse(changes)).toThrow(/Invalid answers/)
+  })
+
+  it('names the own account given as the client email', () => {
+    expect(parse({ clientEmail: 'owner@example.com' })).toThrow(
+      /clientEmail: owner@example\.com is one of your own signed-in accounts/,
+    )
   })
 
   it('accepts no analytics sign-in for a project without analytics', () => {

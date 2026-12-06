@@ -68,9 +68,23 @@ export const AccountsSchema = z.object({
     /** The analytics sign-in (Application Default Credentials): GA4 and GTM; null without analytics. */
     analytics: z.string().email().nullable(),
   }),
+  /**
+   * Every email of the owner's signed-in accounts (`preflight`'s `accounts.emails`: GitHub,
+   * Vercel, Sanity, Google). Never the client's email nor an editor's.
+   */
+  emails: z.array(z.string().email()),
 })
 
 export type ConfirmedAccounts = z.infer<typeof AccountsSchema>
+
+/** The owner's own emails, lower case: the confirmed accounts and every signed-in email. */
+export function ownAccountEmails(accounts: ConfirmedAccounts): Set<string> {
+  return new Set(
+    [accounts.sanity, accounts.google.gcloud, accounts.google.analytics, ...accounts.emails]
+      .filter((email): email is string => Boolean(email))
+      .map((email) => email.toLowerCase()),
+  )
+}
 
 export const AnswersSchema = z
   .object({
@@ -85,7 +99,12 @@ export const AnswersSchema = z
     /** The first one is the default language, served without a URL prefix (D8). */
     locales: z.array(LocaleSchema).min(1),
     analytics: z.boolean(),
-    /** Invited to Sanity as Editors (D24): the client's Gmail first, then any other editor. */
+    /**
+     * The client's own email (one per client, created by the owner, D24), invited to Sanity as
+     * Editor and used for the client's EmailJS account. Always another address than the owner's.
+     */
+    clientEmail: z.string().email(),
+    /** Other editors invited to Sanity as Editors (D24), next to the client. */
     editors: z.array(z.string().email()),
     githubOwner: z.string().min(1),
     /** The skeleton on GitHub (`owner/name`): the source of the `skeleton` branch (D3). */
@@ -112,6 +131,24 @@ export const AnswersSchema = z
         path: ['google'],
         message: 'analytics needs gtmAccountId and ga4AccountId',
       })
+    }
+    // The client and the editors are never the owner (D24): a suggested own account slips in easily.
+    const ownEmails = ownAccountEmails(answers.accounts)
+    const invited: [(string | number)[], string][] = [
+      [['clientEmail'], answers.clientEmail],
+      ...answers.editors.map((editor, index): [(string | number)[], string] => [
+        ['editors', index],
+        editor,
+      ]),
+    ]
+    for (const [path, email] of invited) {
+      if (ownEmails.has(email.toLowerCase())) {
+        context.addIssue({
+          code: 'custom',
+          path,
+          message: `${email} is one of your own signed-in accounts: the client's email is always another one`,
+        })
+      }
     }
     if (answers.analytics && !answers.accounts.google.analytics) {
       context.addIssue({

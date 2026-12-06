@@ -8,7 +8,7 @@ A **Nuxt 4 + Sanity skeleton** for multi-language landing pages, delivered by **
 - `.ai/shared/workflows/*.md`: the workflows. **[`operating-model.md`](.ai/shared/workflows/operating-model.md) overrides anything conflicting**: three human gates (G1 plan, R the owner's review of every PR before it merges, G2 production), blockers reported never held, an independent reviewer subagent each round, signed GitHub comments, and the owner's working agreements (§6).
 - `.claude/commands/` (Claude Code), `.agents/` (Gemini in Antigravity), `GEMINI.md` and `AGENTS.md` (Gemini CLI, Codex): thin pointers to the shared files. Every model gets the same rules from the same files; nothing lives in a model's own memory.
 - **Commands**: `/new-project <client>` (skeleton only), `/skeleton-sync` (client projects), `/design [idea]`, `/feature <request>`, `/review <PR>`, `/release [hotfix <name>]`, `/agents`.
-- **Design track** ([`docs/design/DESIGN_WORKFLOW.md`](docs/design/DESIGN_WORKFLOW.md)): brief (gate D1) → one Lovable prompt → approved design (gate D2) → a changeset in `docs/design/changes/`. Lovable builds a React prototype only; the frontend implements the changeset's facts under our architecture and `pnpm design:verify <change>` passes before the PR.
+- **Design track** ([`docs/design/DESIGN_WORKFLOW.md`](docs/design/DESIGN_WORKFLOW.md)): brief (gate D1) → the agents draw it in **Claude Design** (first option) or one **Lovable** prompt (second option, chosen per project; Gemini and Codex always) → approved design (gate D2) → a changeset in `docs/design/changes/`. The tool builds a prototype only; the frontend implements the changeset's facts under our architecture and `pnpm design:verify <change>` passes before the PR.
 - **Drift guard**: `tests/orchestration/orchestration.spec.ts` fails CI when personas, pointers or referenced paths drift.
 
 ## 1b. Working with the owner (operating-model §6, in short)
@@ -17,7 +17,7 @@ A **Nuxt 4 + Sanity skeleton** for multi-language landing pages, delivered by **
 - **Questions as options to pick** (Claude: `AskUserQuestion`; others: numbered options), recommendation first, plain words, all at once.
 - **The owner reviews every PR before it merges** (gate R): one commit per change, review rounds done, then stop.
 - **Owner steps are one copy-paste away**: exact click paths or one short command line (a script when longer); never a secret in the chat.
-- **Lovable is the only source of truth for a client's design**: its screens are the pages, identical; the skeleton's example pages are never offered.
+- **The approved design is the only source of truth for a client's design** (its Claude Design canvas, or its Lovable project): its screens are the pages, identical; the skeleton's example pages are never offered.
 - **Nothing is delivered unverified**: build, tests, and every page fetched in every language showing its content, before any PR or "done".
 - **Demo content goes to Development only**: the seed never touches Production.
 

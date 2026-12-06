@@ -63,7 +63,7 @@ In review round 5 you are the judge, not only the triage (`.ai/shared/workflows/
 - [ ] i18n keys in every locale; empty and error states handled; accessibility (labels, landmarks, focus)
 - [ ] Code review `APPROVED` (or your `✅ MERGE` verdict in round 5), every thread resolved
 - [ ] The owner gave the go after reviewing the PR (gate R, operating-model §1)
-- [ ] With a Lovable design: the page equals its screen (sections, order, texts, header, footer), nothing of the skeleton's examples beside it (operating-model §6)
+- [ ] With a client's design (Claude Design or Lovable): the page equals its screen (sections, order, texts, header, footer), nothing of the skeleton's examples beside it (operating-model §6)
 
 ## Hand-back format
 

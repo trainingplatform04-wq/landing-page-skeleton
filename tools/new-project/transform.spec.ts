@@ -95,10 +95,13 @@ describe('skeleton-only content', () => {
     },
   )
 
-  it('unbinds the Lovable project of the design registry', () => {
+  it('unbinds the design tool, the canvas and the Lovable project of the design registry', () => {
     const registry = unboundDesignRegistry(read('docs/design/design-system.md'))
+    expect(registry).toContain('| Tool | not chosen yet')
+    expect(registry).toContain('| Canvas    | none yet')
     expect(registry).toContain('| Project | none yet')
     expect(registry).not.toMatch(/lovable\.dev\/projects/)
+    expect(registry).toContain('Changing the tool')
     expect(registry).toContain('## Tokens')
   })
 
