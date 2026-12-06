@@ -217,7 +217,10 @@ async function provision(answers: Answers): Promise<void> {
     SKELETON_REPOSITORY: answers.skeletonRepository,
   })
 
-  sanity.inviteEditors(sanityContext, sanityProjectId, answers.editors)
+  // The client's own email and the other editors, never the owner's (D24).
+  sanity.inviteEditors(sanityContext, sanityProjectId, [
+    ...new Set([answers.clientEmail, ...answers.editors]),
+  ])
   say(
     `\nProvisioned. Production (not deployed): ${urls.productionWebapp} · ${urls.productionStudio}`,
   )

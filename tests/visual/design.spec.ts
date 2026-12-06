@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test'
 /**
  * Design gate (docs/design/DESIGN_WORKFLOW.md §13). One test per section × locale × width of a
  * design changeset, described by its `verify.json`. Playwright only ever renders **our** app;
- * the Lovable prototype is read through the Lovable MCP server, never opened in a browser.
+ * the prototype (Claude Design canvas or Lovable) is read through its MCP server, never opened in a browser.
  *
  * - capture (`pnpm design:capture <change>`): screenshots every listed section of our app into
  *   the changeset's `baseline/`; an independent designer reviewer checks them against the

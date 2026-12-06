@@ -133,14 +133,16 @@ a persona, a workflow or `CLAUDE.md`, in a PR.
   field changed shape) needs `pnpm studio:seed --reset` on Development, with the owner's go.
 - **Nothing outside the repository without asking.** No local run that creates folders, cloud
   resources or accounts outside the repository, unless a workflow step or the owner says so.
-- **Lovable is the only source of truth for a client's design.** When the owner gives a Lovable
+- **The approved design is the only source of truth for a client's design.** The design tool is
+  Claude Design first and Lovable second, chosen once per project (`docs/design/DESIGN_WORKFLOW.md`
+  §5.1; owner, 2026-12-06). When the owner gives a design, a Claude Design canvas or a Lovable
   project, its screens are the site's pages, and each page is built **identical** to its screen:
   the same sections in the same order, the same texts, pictures, header and footer, at every
   width. The skeleton's example pages and blocks are never offered and never kept next to a
-  Lovable design: the skeleton brings the approach (architecture, conventions, tools, pipeline),
+  client's design: the skeleton brings the approach (architecture, conventions, tools, pipeline),
   never the content or the look. Only what the law or the languages require is added when the
   screens lack it (legal notice, privacy page, consent window, language switcher), in the
-  Lovable design. Details: the `/new-project` workflow of the skeleton (Lovable first) and
+  design's look. Details: the `/new-project` workflow of the skeleton (Design first) and
   `docs/design/DESIGN_WORKFLOW.md` §1.
 - **Clean before committing.** Design-gate screenshots, Playwright reports, test results and
   web-performance reports are working files: never committed (`.gitignore`). Pictures live in

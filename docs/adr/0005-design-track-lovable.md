@@ -1,6 +1,6 @@
 # ADR 0005: Design track with Lovable
 
-- **Status**: Accepted by the owner (2026-10-08, last updated 2026-10-17 to match the tooling).
+- **Status**: Accepted by the owner (2026-10-08, last updated 2026-10-17 to match the tooling). Amended by ADR 0007 (2026-12-06): Claude Design is the first design tool, Lovable the second, chosen per project; what follows holds for projects that use Lovable.
 - **Date**: 2026-10-08
 - **Decision owner**: human. Reference: `docs/design/DESIGN_WORKFLOW.md`.
 

@@ -8,5 +8,9 @@ overrides anything conflicting, its §6 (working with the owner) included.
 The commands (`/new-project`, `/design`, `/feature`, `/review`, `/release`, `/skeleton-sync`) are
 the workflows in `.ai/shared/workflows/`; the personas are in `.ai/shared/agents/`.
 
+The design track uses Lovable here: Claude Design, the first option, needs Claude's own
+`claude-artifacts` MCP server (`.ai/shared/workflows/design-orchestration.md`, The tool). A design
+approved in Claude Design is still built from its changeset.
+
 Without an option dialog, ask each question as numbered options with the recommended one first,
 and wait for the answer.

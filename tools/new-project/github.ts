@@ -68,6 +68,21 @@ export function setVariables(repository: string, variables: Record<string, strin
   step('GitHub variables', 'done', Object.keys(variables).join(', '))
 }
 
+/**
+ * The signed-in account's emails: every verified one when the token may read them
+ * (`user:email`), else the public one; none when neither is readable.
+ */
+export function accountEmails(): string[] {
+  const all = run('gh', ['api', 'user/emails', '--jq', '.[].email'], { allowFailure: true })
+  const listed = all.ok
+    ? all.stdout
+    : run('gh', ['api', 'user', '--jq', '.email // empty'], { allowFailure: true }).stdout
+  return listed
+    .split(/\s+/)
+    .map((email) => email.trim())
+    .filter(Boolean)
+}
+
 export function authenticatedLogin(): string | undefined {
   const result = run('gh', ['api', 'user', '--jq', '.login'], { allowFailure: true })
   return result.ok ? result.stdout.trim() : undefined

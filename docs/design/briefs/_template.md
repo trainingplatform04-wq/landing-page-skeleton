@@ -21,11 +21,12 @@ One paragraph, in the human's words: what we want and why.
 
 ---
 
-# Part 1: Design (the only input of the Lovable prompt)
+# Part 1: Design (the only input of the drawing or the Lovable prompt)
 
-Lovable only designs. This part says **what** to build, in English, with nothing about how our
-site works: no Sanity, no Nuxt, no field names, no translations, no theme values (the theme and
-conventions are in the Lovable project knowledge).
+The design tool only designs. This part says **what** to build, in English, with nothing about
+how our site works: no Sanity, no Nuxt, no field names, no translations, no theme values (the
+theme and conventions are in the Claude Design style kit and canvas note, or the Lovable project
+knowledge).
 
 ## Pages
 
@@ -44,15 +45,15 @@ For each new or changed section: what it shows, layout at 1440 / 768 / 375, stat
 
 ## Content (English, in full)
 
-Every text the prototype shows, item by item. This is the text Lovable puts on the page.
+Every text the prototype shows, item by item. This is the text the prototype puts on the page.
 
 ## Do not change
 
-- Pages, sections or files Lovable must leave identical.
+- Pages, sections or files the design must leave identical.
 
 ---
 
-# Part 2: Implementation (our side, never sent to Lovable)
+# Part 2: Implementation (our side, never drawn or sent to the tool)
 
 ## Content model (Tech Lead)
 
@@ -87,12 +88,12 @@ The same content in every other locale (German), for the i18n files and the deve
 - [ ] Token changes are listed (or "none")
 - [ ] Out of scope is written; no open question blocks the build
 
-## Iterations (Lovable)
+## Iterations
 
-| #   | Date | Message id | Commit | Credits | Result |
-| --- | ---- | ---------- | ------ | ------- | ------ |
+| #   | Date | Tool | Canvas version, or Lovable message id and commit | Credits | Result |
+| --- | ---- | ---- | ------------------------------------------------ | ------- | ------ |
 
 ## Approval (gate D2)
 
 - Approved by, date, channel:
-- Approved Lovable commit:
+- Approved version (canvas version id, or Lovable commit):

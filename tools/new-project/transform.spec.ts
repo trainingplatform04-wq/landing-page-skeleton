@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { check, resolveConfig } from 'prettier'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -95,11 +96,22 @@ describe('skeleton-only content', () => {
     },
   )
 
-  it('unbinds the Lovable project of the design registry', () => {
+  it('unbinds the design tool, the canvas and the Lovable project of the design registry', () => {
     const registry = unboundDesignRegistry(read('docs/design/design-system.md'))
+    expect(registry).toContain('| Tool | not chosen yet')
+    expect(registry).toContain('| Canvas         | none yet')
     expect(registry).toContain('| Project | none yet')
     expect(registry).not.toMatch(/lovable\.dev\/projects/)
+    expect(registry).toContain('| Style kit from | none yet')
+    expect(registry).toContain('Changing the tool')
     expect(registry).toContain('## Tokens')
+  })
+
+  it("keeps the unbound registry formatted, so the client's format check passes", async () => {
+    const path = join(ROOT, 'docs/design/design-system.md')
+    const registry = unboundDesignRegistry(readFileSync(path, 'utf8'))
+    const options = { ...(await resolveConfig(path)), filepath: path }
+    expect(await check(registry, options)).toBe(true)
   })
 
   /** What a client's drift guard would find: a doc kept in the client naming a removed path. */

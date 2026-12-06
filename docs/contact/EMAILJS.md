@@ -214,15 +214,12 @@ Rules this text keeps (a fork that edits it keeps them too):
 
 | Setting                                        | Paste / set                                                                                                                               |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Domains (allowlist), one per line              | `https://landing-page-skeleton-webapp.vercel.app`<br>`https://landing-page-skeleton-webapp-develop.vercel.app`<br>`http://localhost:3000` |
 | Allow EmailJS API for non-browser applications | **off** (only browsers may send)                                                                                                          |
 | Use Private Key                                | **off** (the site sends from the browser; a private key would be public there)                                                            |
 
-Then **Save**.
+Leave **Domains** empty: no list of allowed websites (owner, 2026-12-06). Then **Save**.
 
-What these settings do and don't do: they stop sending from other websites' pages and casual misuse. They are **not** a lock: the three ids are public in the page, and a script can call EmailJS directly with a forged origin, skip the honeypot, and send any text to any address as a confirmation from your mailbox. The monthly quota caps the damage. The project accepts this risk (`docs/tasks/contact-auto-reply.md`, Risks); dropping `{{message}}` from the confirmation template removes the quoted text from such emails.
-
-Feature deployments (`-pr-<number>`) are not on the allowlist, so their form fails unless you add the address for a test (§10).
+What these settings do and don't do: they keep sending to browsers and keep the account's private key out of the page. They are **not** a lock: the three ids are public in the page, so any website, or a script calling EmailJS directly, can use them, skip the honeypot, and send any text to any address as a confirmation from your mailbox. The monthly quota caps the damage. The project accepts this risk (`docs/tasks/contact-auto-reply.md`, Risks); dropping `{{message}}` from the confirmation template removes the quoted text from such emails.
 
 ## 8. The three values for the site
 
@@ -242,9 +239,7 @@ They go in `.env` locally and in Vercel (Production, Development, Feature, Local
 
 ## 10. Test
 
-On a pull request's Feature deployment: add `https://landing-page-skeleton-webapp-pr-<number>.vercel.app` to the allowlist (§7) → test as below → remove it again afterwards.
-
-1. On Development (or the Feature deployment above), send the form in German and in English with an address you can read.
+1. On Development (or a pull request's Feature deployment), send the form in German and in English with an address you can read.
 2. Your Gmail gets **Neue Kontaktanfrage von …**; **Reply** addresses the visitor.
 3. The visitor address gets the confirmation from your Gmail, not in spam, with the message and its line breaks.
 4. **EmailJS → Email History** shows two emails per message.

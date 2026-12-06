@@ -10,5 +10,5 @@ Before acting on any request in this repository, read and obey
 the working agreements with the owner: no decision of your own (an unanswered question means
 no), questions as numbered options with a recommendation, the owner's review of every PR before
 it merges (gate R), owner steps as one copy-paste, nothing delivered unverified (every page
-fetched in every language), demo content on Development only, and Lovable as the only source of truth for a
-client's design.
+fetched in every language), demo content on Development only, and the approved design (a Claude Design canvas, or a Lovable
+project) as the only source of truth for a client's design.
