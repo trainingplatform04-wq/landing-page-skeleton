@@ -40,21 +40,21 @@ This is the agency's one sign-in: every client reuses it. Each client still gets
 
 ### Which accounts (every run, D36)
 
-Nothing is asked or created before the owner has confirmed the account of every service. Show the signed-in accounts of the report (`accounts`) and, only when the client's design is in Lovable (Step 1, question 4), the account and workspace of the `lovable` MCP (`get_me`, `list_workspaces`). A Claude Design canvas is in the Claude account this session runs on: no question. Then ask with the option dialog, **one question per service** (GitHub, Vercel, Sanity, Google `gcloud`, Lovable only for a Lovable design, and Google analytics only when the project has analytics; batches of up to four), each naming the account, e.g. "Sanity is signed in as <name> (<email>). Create this client's Sanity project with this account?":
+Nothing is asked or created before the owner has confirmed the account of every service. First, the one question that decides which services take part: "Where is the client's design?", options **Claude Design (Recommended)**, **Lovable**, **No design yet** (a model without the `claude-artifacts` MCP server offers Lovable and No design yet only). Its answer is question 4's tool (Step 1). Show the signed-in accounts of the report (`accounts`) and, only for **Lovable**, the account and workspace of the `lovable` MCP (`get_me`, `list_workspaces`); nothing is read from Lovable before that account is confirmed. A Claude Design canvas is in the Claude account this session runs on: no question. Then ask with the option dialog, **one question per service** (GitHub, Vercel, Sanity, Google `gcloud`, Lovable only for a Lovable design, and Google analytics only when the project has analytics; batches of up to four), each naming the account, e.g. "Sanity is signed in as <name> (<email>). Create this client's Sanity project with this account?":
 
 - **Use this account (Recommended)**.
 - **Switch account**: give the one line, then run `preflight` again and ask again for that service.
 
-| Switch           | The owner pastes                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| GitHub           | `! gh auth login` (then `! gh auth switch` if both accounts stay signed in)           |
-| Vercel           | `! vercel logout` then `! vercel login`                                               |
-| Sanity           | `! cd studio && pnpm exec sanity logout` then `! cd studio && pnpm exec sanity login` |
-| gcloud           | `! gcloud auth login`, choosing the account                                           |
-| Google analytics | the sign-in line of **Google sign-in** step 3, choosing the account                   |
-| Lovable          | `/mcp` → `lovable` → clear authentication → authenticate with the account             |
+| Switch                              | The owner pastes                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| GitHub                              | `! gh auth login` (then `! gh auth switch` if both accounts stay signed in)           |
+| Vercel                              | `! vercel logout` then `! vercel login`                                               |
+| Sanity                              | `! cd studio && pnpm exec sanity logout` then `! cd studio && pnpm exec sanity login` |
+| gcloud                              | `! gcloud auth login`, choosing the account                                           |
+| Google analytics                    | the sign-in line of **Google sign-in** step 3, choosing the account                   |
+| Lovable (only for a Lovable design) | `/mcp` → `lovable` → clear authentication → authenticate with the account             |
 
-An unanswered question means no: the run stops there. The confirmed accounts go into the answers file (`accounts`, Step 1; `google.analytics` is `null` without analytics; Lovable is checked by the agent with `get_me` before every Lovable read). `provision`, `emailjs`, `deploy` and `cleanup` compare them with the signed-in accounts first and stop, before any call, when one differs (`tools/new-project/accounts.ts`): then switch back or confirm again. The agency setup (`agency`) runs only after this confirmation.
+An unanswered question means no: the run stops there. The confirmed accounts go into the answers file (`accounts`, Step 1; `google.analytics` is `null` without analytics; with a Lovable design, Lovable is checked by the agent with `get_me` before every Lovable read). `provision`, `emailjs`, `deploy` and `cleanup` compare them with the signed-in accounts first and stop, before any call, when one differs (`tools/new-project/accounts.ts`): then switch back or confirm again. The agency setup (`agency`) runs only after this confirmation.
 
 ## Step 1: Questions (one round, options to pick)
 
@@ -63,7 +63,7 @@ Ask with the option dialog, a recommendation first, in batches of up to four; fr
 1. Client name (→ slug, shown) and site name.
 2. Country (ISO code; decides the legal pages, D10), time zone, currency (two direct questions, D11).
 3. Default language, other languages (any, D8).
-4. The client's design (D29), asked **before** anything about pages: **Claude Design canvas (Recommended)** (list the owner's canvases with `list_artifacts`, type `Design`), **Lovable project** (list the workspace's projects with the `lovable` MCP), or **none**. A model without the `claude-artifacts` MCP server offers Lovable and none only. With a design, it is the only source of truth (operating-model §6) and decides the pages, see **Design first** below; its tool goes into `docs/design/design-system.md` (**Tool**). Then list its screens and ask which are **approved** (multi-select, D28): in a canvas, the page artboards (`project/<page>.dc.html`, not the section artboards of `project/sections/`); in Lovable, `src/routes/*.tsx` (`__root.tsx` is the shell, not a screen).
+4. The client's design (D29), before anything about pages, in the tool chosen in Step 0: Claude Design, pick the canvas (list the owner's canvases with `list_artifacts`, type `Design`); Lovable, pick the project (list the confirmed workspace's projects with the `lovable` MCP); no design: nothing to pick. With a design, it is the only source of truth (operating-model §6) and decides the pages, see **Design first** below; its tool goes into `docs/design/design-system.md` (**Tool**). Then list its screens and ask which are **approved** (multi-select, D28): in a canvas, the page artboards (`project/<page>.dc.html`, not the section artboards of `project/sections/`); in Lovable, `src/routes/*.tsx` (`__root.tsx` is the shell, not a screen).
 5. Examples to keep (`docs/SKELETON.md`): **only without a design**. With one, this question is never asked: every skeleton example page and block is removed, except the legal pages.
 6. Business details, optional (D13): legal name, address, email, phone. With a design, the details its screens show (name, email, phone, place) are the answer: take them from its files and ask only for what is missing.
 7. Analytics yes/no (D21).
@@ -71,7 +71,7 @@ Ask with the option dialog, a recommendation first, in batches of up to four; fr
 
 ### Design first
 
-With a design, read the whole prototype with read-only tools **before the plan**, and never change it: a Claude Design canvas with `list_files` and `read_file`; a Lovable project with `list_files` and `read_file`, never `send_message`.
+With a design, read the whole prototype with read-only tools **before the plan**, without changing it: a Claude Design canvas with `list_files` and `read_file`; a Lovable project with `list_files` and `read_file`, never `send_message`. The only change ever made to it is Step 3's, after G1: the theme's mirror and the conventions (style kit and Conventions note, or project knowledge).
 
 - **Pages.** Every page artboard of the canvas (`project/<page>.dc.html`), or every route file in `src/routes/` except `__root.tsx`, is a page of the site; nothing else is. The site has exactly these pages, in every language, plus what the law or the languages require and the screens lack: the legal notice and privacy page of the country (D10), the consent window, a language switcher. These additions take the design's look (its header, footer, fonts and colours), never the skeleton's.
 - **Sections and shell.** Each page's sections, in order, and its header, footer, 404 page, title and description (the artboard's `<title>`, or Lovable's `head()`), exactly as the screen has them. The skeleton's shared header, footer and blocks (About, FAQ, Testimonials, closing band, contact form) are not kept beside them.
